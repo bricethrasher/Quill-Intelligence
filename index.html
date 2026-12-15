@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Quill Intelligence</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%232f6f5e'%3E%3Cpath d='M21 3C13 3 7 8 6 15L9 18C16 17 21 11 21 3Z'/%3E%3Cpath d='M21 3L3 21' stroke='%232f6f5e' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600;6..72,700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <style>
@@ -14,6 +17,8 @@
     --accent: #2f6f5e; --accent-ink: #ffffff; --danger: #b3261e; --warn: #8a5a00; --ok: #2f6f5e;
     --code-bg: #0d1117; --focus: #2f6f5e;
     --ease-out: cubic-bezier(.2, .7, .2, 1);
+    --serif: "Newsreader", Georgia, "Times New Roman", serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     color-scheme: light;
   }
   [data-theme="dark"] {
@@ -27,8 +32,8 @@
   .hidden { display: none !important; }
   html, body { height: 100%; margin: 0; }
   body {
-    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-    font-size: 15px; line-height: 1.6; background: var(--bg); color: var(--text); overflow: hidden;
+    font-family: var(--serif);
+    font-size: 16px; line-height: 1.6; background: var(--bg); color: var(--text); overflow: hidden;
     -webkit-font-smoothing: antialiased;
   }
   button, select, textarea, input { font: inherit; color: inherit; }
@@ -47,7 +52,7 @@
   .scrim { display: none; }
 
   .brand { display: flex; align-items: center; gap: 9px; padding: 4px 6px 2px; }
-  .brand-name { font-weight: 650; font-size: 15px; letter-spacing: -.01em; white-space: nowrap; }
+  .brand-name { font-weight: 650; font-size: 16px; letter-spacing: -.01em; white-space: nowrap; }
   .brand-mark {
     width: 28px; height: 28px; border-radius: 9px; flex-shrink: 0;
     background: var(--accent); color: var(--accent-ink); display: grid; place-items: center;
@@ -62,7 +67,7 @@
   }
   .seg-btn {
     border: 0; background: transparent; border-radius: 8px; padding: 6px 8px;
-    font-size: 13px; color: var(--muted); cursor: pointer;
+    font-size: 14px; color: var(--muted); cursor: pointer;
     transition: background-color .25s var(--ease-out), color .25s, box-shadow .25s;
   }
   .seg-btn.active { background: var(--bg); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
@@ -71,7 +76,7 @@
     flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 2px;
     animation: panelIn .3s var(--ease-out);
   }
-  .side-empty { font-size: 13px; color: var(--muted); padding: 8px; line-height: 1.5; }
+  .side-empty { font-size: 14px; color: var(--muted); padding: 8px; line-height: 1.5; }
   .side-foot { display: flex; gap: 6px; border-top: 1px solid var(--border); padding-top: 10px; }
   .side-foot .btn { flex: 1; text-align: center; }
 
@@ -83,9 +88,9 @@
   .chat-item.active .chat-title { font-weight: 600; }
   .chat-title {
     flex: 1; min-width: 0; text-align: left; background: none; border: 0; cursor: pointer;
-    padding: 8px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    padding: 8px; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .item-count { font-size: 11px; color: var(--muted); padding: 0 4px; flex-shrink: 0; }
+  .item-count { font-size: 12px; color: var(--muted); padding: 0 4px; flex-shrink: 0; }
   .chat-item .tiny { opacity: 0; transition: opacity .2s; }
   .chat-item:hover .tiny, .chat-item.active .tiny, .chat-item:focus-within .tiny { opacity: 1; }
   @media (hover: none) { .chat-item .tiny { opacity: 1; } }
@@ -100,7 +105,7 @@
   }
   .btn {
     padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border);
-    background: transparent; font-size: 14px;
+    background: transparent; font-size: 15px;
   }
   .btn:hover { background: var(--hover); }
   .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 600; }
@@ -113,7 +118,7 @@
   .icon-btn:hover { background: var(--hover); }
   .icon-btn.tiny { width: 26px; height: 26px; font-size: 13px; }
   .action-btn {
-    background: transparent; border: 0; border-radius: 6px; padding: 4px 7px; font-size: 12px; color: var(--muted);
+    background: transparent; border: 0; border-radius: 6px; padding: 4px 7px; font-size: 13px; color: var(--muted);
   }
   .action-btn:hover { background: var(--hover); color: var(--text); }
 
@@ -121,13 +126,13 @@
     display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
     padding: 10px 14px; border-bottom: 1px solid var(--border);
   }
-  .topbar-brand { display: flex; align-items: center; gap: 8px; font-weight: 650; font-size: 14px; white-space: nowrap; }
+  .topbar-brand { display: flex; align-items: center; gap: 8px; font-weight: 650; font-size: 15px; white-space: nowrap; }
   .topbar-brand .brand-mark { width: 24px; height: 24px; border-radius: 7px; }
   .topbar-brand .brand-mark svg { width: 13px; height: 13px; }
   .spacer { flex: 1; }
   .chip-toggle {
     border: 1px solid var(--border); background: transparent; color: var(--muted);
-    border-radius: 999px; padding: 4px 11px; font-size: 12.5px;
+    border-radius: 999px; padding: 4px 11px; font-size: 14px;
   }
   .chip-toggle:hover { color: var(--text); }
   .chip-toggle[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
@@ -137,9 +142,9 @@
     display: flex; align-items: center; gap: 12px; padding: 8px 14px;
     border-bottom: 1px solid var(--border); min-width: 0; animation: slideDown .3s var(--ease-out);
   }
-  .project-bar-title { font-weight: 650; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 30%; flex-shrink: 1; min-width: 0; }
+  .project-bar-title { font-weight: 650; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 30%; flex-shrink: 1; min-width: 0; }
   .file-strip { display: flex; gap: 6px; overflow-x: auto; min-width: 0; flex: 1; padding: 2px 0; align-items: center; }
-  .strip-note { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+  .strip-note { font-size: 14px; color: var(--muted); white-space: nowrap; }
   .file-chip {
     display: inline-flex; align-items: center; flex-shrink: 0;
     border: 1px solid var(--border); border-radius: 999px; background: var(--panel);
@@ -147,15 +152,15 @@
   }
   .file-chip:hover { background: var(--hover); }
   .fc-name {
-    background: none; border: 0; padding: 4px 6px 4px 11px; font-size: 12.5px; white-space: nowrap;
-    font-family: ui-monospace, Menlo, Consolas, monospace;
+    background: none; border: 0; padding: 4px 6px 4px 11px; font-size: 13px; white-space: nowrap;
+    font-family: var(--mono);
   }
   .fc-x { background: none; border: 0; padding: 4px 9px 4px 4px; font-size: 11px; color: var(--muted); }
   .fc-x:hover { color: var(--danger); }
 
   /* ---------- Notices & load progress ---------- */
   .notice {
-    margin: 10px 16px 0; padding: 10px 14px; border-radius: 10px; font-size: 14px;
+    margin: 10px 16px 0; padding: 10px 14px; border-radius: 10px; font-size: 15px;
     cursor: pointer; white-space: pre-wrap; animation: slideDown .3s var(--ease-out);
   }
   .notice.warn { background: color-mix(in srgb, var(--warn) 12%, transparent); border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent); }
@@ -165,10 +170,10 @@
     margin: 10px 16px 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px;
     background: var(--panel); animation: slideDown .3s var(--ease-out);
   }
-  .load-row { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; }
+  .load-row { display: flex; justify-content: space-between; font-size: 15px; font-weight: 600; }
   .bar { height: 6px; background: var(--hover); border-radius: 999px; overflow: hidden; margin: 8px 0; }
   #loadBar { height: 100%; width: 0; background: var(--accent); transition: width .4s var(--ease-out); }
-  .load-detail { font-size: 12px; color: var(--muted); word-break: break-word; }
+  .load-detail { font-size: 13px; color: var(--muted); word-break: break-word; }
 
   /* ---------- Thread ---------- */
   .chat-view { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
@@ -178,7 +183,7 @@
   .msg.user { flex-direction: row-reverse; }
   .avatar {
     width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center;
-    font-size: 11px; font-weight: 700; background: var(--accent); color: var(--accent-ink);
+    font-family: var(--serif); font-size: 12px; font-weight: 700; background: var(--accent); color: var(--accent-ink);
   }
   .avatar svg { width: 15px; height: 15px; }
   .msg.user .avatar { background: var(--hover); color: var(--muted); }
@@ -201,17 +206,23 @@
   .md hr { border: 0; border-top: 1px solid var(--border); margin: 1.2em 0; }
   .md :not(pre) > code {
     background: var(--hover); padding: 1px 6px; border-radius: 6px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .88em;
+    font-family: var(--mono); font-size: .88em;
   }
   /* Caret only while text is actually streaming */
   .md.caret > :last-child::after {
     content: "▍"; margin-left: 2px; color: var(--muted); animation: caret 1s steps(1) infinite;
   }
   .table-wrap { overflow-x: auto; margin: 1em 0; border-radius: 8px; border: 1px solid var(--border); }
-  .md table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  .md table { border-collapse: collapse; width: 100%; font-size: 15px; }
   .md th, .md td { padding: 7px 11px; text-align: left; border-bottom: 1px solid var(--border); }
   .md th { background: var(--hover); font-weight: 650; }
   .md tr:last-child td { border-bottom: 0; }
+
+  /* Thinking indicator for code replies */
+  .thinking-status { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); font-size: 16px; padding: 4px 0; }
+  .thinking-label { animation: pulse 1.4s ease-in-out infinite; }
+  .thinking-status .typing { padding: 0; }
+  .code-summary { margin: 0 0 4px; line-height: 1.6; }
 
   /* No entrance animation on code blocks: they re-render as tokens stream in, and animating them caused the flashing. */
   .codeblock {
@@ -220,17 +231,17 @@
   }
   .cb-head {
     display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    padding: 6px 8px 6px 14px; background: #161b22; color: #8b949e; font-size: 12px;
+    padding: 6px 8px 6px 14px; background: #161b22; color: #8b949e; font-size: 13px;
   }
-  .cb-name { font-family: ui-monospace, Menlo, Consolas, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cb-name { font-family: var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .cb-actions { display: flex; gap: 6px; flex-shrink: 0; }
   .cb-btn {
     background: transparent; border: 1px solid #30363d; color: #c9d1d9;
-    border-radius: 6px; padding: 2px 9px; font-size: 12px;
+    border-radius: 6px; padding: 2px 9px; font-size: 13px;
   }
   .cb-btn:hover { background: #21262d; }
   .codeblock pre { margin: 0; padding: 12px 14px; overflow-x: auto; }
-  .codeblock code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.55; background: none; padding: 0; }
+  .codeblock code { font-family: var(--mono); font-size: 13px; line-height: 1.55; background: none; padding: 0; }
 
   /* Download card under a code reply */
   .dl-card {
@@ -239,10 +250,10 @@
   }
   .dl-info { min-width: 0; display: flex; flex-direction: column; }
   .dl-title {
-    font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13.5px; font-weight: 600;
+    font-family: var(--mono); font-size: 14px; font-weight: 600;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
-  .dl-sub { font-size: 12px; color: var(--muted); }
+  .dl-sub { font-size: 13px; color: var(--muted); }
   .dl-card .btn { flex-shrink: 0; white-space: nowrap; }
 
   /* Disclosures animate height with grid-template-rows */
@@ -250,7 +261,7 @@
   .disclosure.think { margin: 0 0 10px; }
   .disc-toggle {
     display: inline-flex; align-items: center; gap: 6px; background: none; border: 0;
-    padding: 4px 0; font-size: 12.5px; color: var(--muted); cursor: pointer; transition: color .2s;
+    padding: 4px 0; font-size: 14px; color: var(--muted); cursor: pointer; transition: color .2s;
   }
   .disc-toggle:hover { color: var(--text); }
   .disc-chevron { display: inline-block; transition: transform .3s var(--ease-out); }
@@ -260,18 +271,18 @@
   .disc-inner { min-height: 0; overflow: hidden; }
   .disc-body {
     margin-top: 6px; padding: 10px 12px; border-left: 2px solid var(--border);
-    font-size: 13px; color: var(--muted); white-space: pre-wrap; word-break: break-word;
+    font-size: 14px; color: var(--muted); white-space: pre-wrap; word-break: break-word;
     opacity: 0; transform: translateY(-4px); transition: opacity .3s var(--ease-out), transform .3s var(--ease-out);
   }
   .disclosure.open > .disc-wrap .disc-body { opacity: 1; transform: none; }
   .disclosure.thinking .disc-label { animation: pulse 1.4s ease-in-out infinite; }
-  .disclosure.stats { font-size: 12px; color: var(--muted); }
+  .disclosure.stats { font-size: 13px; color: var(--muted); }
   .disclosure.stats .disc-body { font-variant-numeric: tabular-nums; }
 
   /* Sources under a reply */
   .sources {
     margin-top: 12px; padding-top: 9px; border-top: 1px solid var(--border);
-    display: flex; flex-direction: column; gap: 3px; font-size: 12.5px;
+    display: flex; flex-direction: column; gap: 3px; font-size: 14px;
   }
   .src-label { color: var(--muted); font-weight: 600; }
   .src-link { color: var(--accent); text-decoration: none; overflow-wrap: anywhere; }
@@ -279,7 +290,7 @@
   .src-note { color: var(--muted); line-height: 1.5; }
 
   .error {
-    margin-top: 8px; padding: 8px 12px; border-radius: 8px; font-size: 14px; white-space: pre-wrap;
+    margin-top: 8px; padding: 8px 12px; border-radius: 8px; font-size: 15px; white-space: pre-wrap;
     color: var(--danger); border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
     animation: fadeIn .3s var(--ease-out);
   }
@@ -295,11 +306,11 @@
     background: var(--accent); color: var(--accent-ink); display: grid; place-items: center;
   }
   .empty .empty-mark svg { width: 22px; height: 22px; }
-  .empty h1 { font-size: 26px; font-weight: 650; letter-spacing: -.01em; margin: 0 0 8px; }
-  .empty p { color: var(--muted); margin: 0 auto; max-width: 480px; font-size: 14px; }
+  .empty h1 { font-size: 30px; font-weight: 600; letter-spacing: -.01em; margin: 0 0 8px; }
+  .empty p { color: var(--muted); margin: 0 auto; max-width: 480px; font-size: 16px; }
   .empty .btn { margin-top: 18px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 22px; }
-  .chip { background: var(--panel); border: 1px solid var(--border); border-radius: 999px; padding: 7px 14px; font-size: 13px; }
+  .chip { background: var(--panel); border: 1px solid var(--border); border-radius: 999px; padding: 7px 14px; font-size: 14px; }
   .chip:hover { background: var(--hover); }
 
   /* ---------- Composer ---------- */
@@ -312,19 +323,19 @@
   .composer:focus-within { border-color: var(--focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 15%, transparent); }
   #input {
     width: 100%; resize: none; border: 0; outline: none; background: transparent;
-    padding: 6px 0; max-height: 200px; line-height: 1.5;
+    padding: 6px 0; max-height: 200px; line-height: 1.5; font-size: 16px;
   }
   #input::placeholder { color: var(--muted); }
   .composer-bar { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .model-pick {
     background: transparent; border: 1px solid var(--border); border-radius: 999px;
-    padding: 4px 10px; font-size: 12.5px; color: var(--muted); max-width: 240px;
+    padding: 4px 10px; font-size: 14px; color: var(--muted); max-width: 240px;
     transition: color .2s, border-color .2s; cursor: pointer;
   }
   .model-pick:hover { color: var(--text); border-color: var(--muted); }
   .model-pick:disabled { opacity: .6; cursor: not-allowed; }
   .status {
-    font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     min-width: 0; transition: color .3s;
   }
   .status.ok { color: var(--ok); }
@@ -334,7 +345,7 @@
   .meter {
     display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0;
     background: transparent; border: 1px solid var(--border); border-radius: 999px;
-    padding: 4px 10px; font-size: 12px; color: var(--muted); white-space: nowrap;
+    padding: 4px 10px; font-size: 13px; color: var(--muted); white-space: nowrap;
   }
   .meter:hover { color: var(--text); border-color: var(--muted); }
   .meter-track { width: 56px; height: 5px; background: var(--hover); border-radius: 999px; overflow: hidden; }
@@ -350,7 +361,7 @@
   }
   .send-btn:disabled { opacity: .35; cursor: not-allowed; }
   .send-btn.stop { background: var(--text); color: var(--bg); font-size: 12px; }
-  .fine { font-size: 11px; color: var(--muted); text-align: center; margin-top: 8px; }
+  .fine { font-size: 12px; color: var(--muted); text-align: center; margin-top: 8px; }
 
   /* ---------- Modals ---------- */
   .modal {
@@ -366,17 +377,17 @@
     max-height: 86vh; overflow: auto;
   }
   .modal.open .modal-card { transform: none; }
-  .modal-card h2 { margin: 0; font-size: 18px; }
+  .modal-card h2 { margin: 0; font-size: 20px; }
   .modal-card.wide { width: min(860px, 100%); }
   .preview-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .preview-head h2 { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 16px; overflow-wrap: anywhere; }
+  .preview-head h2 { font-family: var(--mono); font-size: 16px; overflow-wrap: anywhere; }
   .preview-actions { display: flex; gap: 8px; }
   .preview-code {
     margin: 0; flex: 1; min-height: 0; overflow: auto; background: var(--code-bg);
     border: 1px solid #2d333b; border-radius: 10px; padding: 14px; color: #e6edf3;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.55;
+    font-family: var(--mono); font-size: 13px; line-height: 1.55;
   }
-  .field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+  .field { display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
   .field textarea, .field input[type="number"] {
     background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; width: 100%;
     transition: border-color .2s;
@@ -385,19 +396,19 @@
   .field textarea { resize: vertical; min-height: 110px; }
   .field input:disabled { opacity: .5; }
   .field-row { display: flex; justify-content: space-between; align-items: center; }
-  .field-hint { font-size: 12px; color: var(--muted); }
-  .check { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+  .field-hint { font-size: 13px; color: var(--muted); }
+  .check { display: flex; align-items: center; gap: 8px; font-size: 15px; cursor: pointer; }
   .check input { width: 16px; height: 16px; accent-color: var(--accent); }
   .modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
 
   /* Usage panel */
   .usage-section { display: flex; flex-direction: column; gap: 6px; }
-  .usage-section h3 { margin: 0; font-size: 13px; color: var(--muted); font-weight: 600; letter-spacing: .01em; }
-  .kv { display: flex; justify-content: space-between; gap: 16px; font-size: 14px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+  .usage-section h3 { margin: 0; font-size: 14px; color: var(--muted); font-weight: 600; letter-spacing: .01em; }
+  .kv { display: flex; justify-content: space-between; gap: 16px; font-size: 15px; padding: 6px 0; border-bottom: 1px solid var(--border); }
   .kv:last-child { border-bottom: 0; }
   .kv span:first-child { color: var(--muted); }
   .kv span:last-child { text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-  .usage-note { font-size: 12px; color: var(--muted); margin: 0; line-height: 1.5; }
+  .usage-note { font-size: 13px; color: var(--muted); margin: 0; line-height: 1.5; }
   .fit-ok { color: var(--ok); }
   .fit-warn { color: var(--warn); }
   .fit-bad { color: var(--danger); }
@@ -527,7 +538,7 @@
           <button id="sendBtn" class="send-btn" title="Send (Enter)" aria-label="Send">↑</button>
         </div>
       </div>
-      <div class="fine">Runs on your device. Search uses Wikipedia when it's on. Chats and projects stay in this browser unless you export them.</div>
+      <div class="fine">Runs on your device. Search uses Wikipedia in Chats. Chats and projects stay in this browser unless you export them.</div>
     </footer>
   </main>
 </div>
@@ -618,18 +629,19 @@ const DEFAULT_TITLES = ["New chat", "Untitled project"];
 
 const CODE_SYSTEM =
   "You are Quill Intelligence's coding assistant. Write correct, complete, runnable code that does what the user asked.";
-// Code replies: a short note first, then the files, then nothing else.
 const CODE_RULE =
-  "Reply in this order. First, write one or two short plain sentences saying what you made or changed. " +
-  "Then put each complete file in its own fenced code block. Put the filename on the first line inside each block as a comment, " +
+  "Write each complete file in its own fenced code block. Put the filename on the first line inside each block as a comment, " +
   'for example "# file: game.py" for Python or "// file: app.js" for JavaScript, using that language\'s comment syntax. ' +
-  'Never use placeholders such as "...", "rest of code here", or TODO stubs. Write nothing after the last code block.';
+  'Never use placeholders such as "...", "rest of code here", or TODO stubs. Keep any words outside the code blocks to a minimum.';
 const REASON_RULE =
   "Before your final answer, reason through the problem inside <think> and </think> tags. Keep the reasoning brief. " +
   "Write the final answer after the closing tag.";
 const SOURCE_RULE =
   "Answer using the numbered sources below. Cite them inline like [1]. If the sources don't contain the answer, say so plainly instead of guessing. " +
   "Sources come from Wikipedia and may not include the very latest news.";
+const SUMMARY_SYSTEM =
+  "You explain code to a non-programmer. Reply with two short plain sentences describing what the program does. " +
+  "No code, no bullet points, no filenames.";
 
 const QUILL_SVG =
   '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
@@ -644,6 +656,8 @@ const EXT = {
   markdown: "md", md: "md", lua: "lua", r: "r", text: "txt", plaintext: "txt", "": "txt",
 };
 const FILE_COMMENT = /^\s*(?:#|\/\/|\/\*|<!--|--|;|%)\s*file:\s*([\w.\-\/]+)/i;
+// A plain line like "file: index.html" or "## file: index.html" with no code fence around it
+const FILE_HEADER = /^\s*(?:#{1,6}\s*)?(?:\*\*)?\s*file:\s*([\w.\-\/]+)\s*(?:\*\*)?\s*:?\s*$/i;
 
 /* ============================================================
    Helpers
@@ -706,8 +720,8 @@ function makeZip(files) {
     const local = new DataView(new ArrayBuffer(30));
     local.setUint32(0, 0x04034b50, true);
     local.setUint16(4, 20, true);
-    local.setUint16(6, 0x0800, true);      // UTF-8 file names
-    local.setUint16(8, 0, true);           // stored, no compression
+    local.setUint16(6, 0x0800, true);
+    local.setUint16(8, 0, true);
     local.setUint16(10, dosTime, true);
     local.setUint16(12, dosDate, true);
     local.setUint32(14, crc, true);
@@ -756,6 +770,7 @@ function makeZip(files) {
 
 /* ============================================================
    Web search (Wikipedia). No key, no server, no setup.
+   Used in Chats only.
    ============================================================ */
 async function searchWikipedia(query) {
   const q = query.replace(/\s+/g, " ").trim().slice(0, 200);
@@ -1034,10 +1049,11 @@ function plannedMaxTokens(modelId, promptEst) {
   return clamp(Math.min(requestedMaxTokens(), room), 64, MAX_CAP);
 }
 
-function recordUsage(item, modelId, promptTokens, completionTokens) {
+// setContext: true for the main reply (the meter shows its context), false for helper calls like the summary.
+function recordUsage(item, modelId, promptTokens, completionTokens, setContext = true) {
   item.tokens.prompt += promptTokens;
   item.tokens.completion += completionTokens;
-  item.contextUsed = promptTokens + completionTokens;
+  if (setContext) item.contextUsed = promptTokens + completionTokens;
 
   const u = state.usage;
   u.total.prompt += promptTokens;
@@ -1045,11 +1061,11 @@ function recordUsage(item, modelId, promptTokens, completionTokens) {
   const m = (u.byModel[modelId] ??= { prompt: 0, completion: 0, replies: 0 });
   m.prompt += promptTokens;
   m.completion += completionTokens;
-  m.replies += 1;
+  if (setContext) m.replies += 1;
 
   session.prompt += promptTokens;
   session.completion += completionTokens;
-  session.replies += 1;
+  if (setContext) session.replies += 1;
 }
 
 /* ============================================================
@@ -1089,12 +1105,16 @@ function splitThink(text) {
   };
 }
 
+function cleanFileName(raw) {
+  return raw.split("/").pop().replace(/[^\w.\-]/g, "_");
+}
+
 function guessFileName(code, lang) {
   const ext = EXT[lang] ?? (lang || "txt");
   const first = code.split("\n", 1)[0] ?? "";
   const m = first.match(FILE_COMMENT);
   if (m) {
-    let name = m[1].split("/").pop().replace(/[^\w.\-]/g, "_");
+    let name = cleanFileName(m[1]);
     if (name.replace(/\./g, "")) {
       if (!/\.[A-Za-z0-9]+$/.test(name)) name += `.${ext}`;
       return { name, explicit: true };
@@ -1103,7 +1123,8 @@ function guessFileName(code, lang) {
   return { name: `snippet.${ext}`, explicit: false };
 }
 
-function extractCodeFiles(text) {
+// Files written as fenced code blocks.
+function extractFencedFiles(text) {
   const out = [];
   const re = /```([\w+#.-]*)[^\n]*\n([\s\S]*?)```/g;
   let m;
@@ -1114,6 +1135,38 @@ function extractCodeFiles(text) {
     if (explicit || code.split("\n").length >= 8) out.push({ name, lang, content: code });
   }
   return out;
+}
+
+// Files written as a plain "file: name" line followed by the content, with no code fences.
+function extractHeaderFiles(text) {
+  const out = [];
+  let cur = null;
+  for (const line of text.split("\n")) {
+    const m = line.match(FILE_HEADER);
+    if (m) {
+      if (cur) out.push(cur);
+      cur = { name: cleanFileName(m[1]), lines: [] };
+    } else if (cur) {
+      cur.lines.push(line);
+    }
+  }
+  if (cur) out.push(cur);
+
+  return out
+    .map((f) => {
+      const body = f.lines
+        .filter((l) => !/^\s*```/.test(l))
+        .join("\n")
+        .replace(/^\s*\n+/, "")
+        .replace(/\s+$/, "");
+      return { name: f.name, lang: "", content: body };
+    })
+    .filter((f) => f.content.split("\n").length >= 3);
+}
+
+function extractFiles(text) {
+  const fenced = extractFencedFiles(text);
+  return fenced.length ? fenced : extractHeaderFiles(text);
 }
 
 /* ============================================================
@@ -1173,7 +1226,7 @@ function renderMarkdown(text) {
 }
 
 /* ============================================================
-   Disclosures, sources, and download card
+   Disclosures, sources, thinking indicator, and download card
    ============================================================ */
 const modelLabel = (id) => MODELS.find((m) => m.id === id)?.label ?? id;
 
@@ -1236,6 +1289,15 @@ function sourcesEl(reply) {
       wrap.append(a);
     }
   }
+  return wrap;
+}
+
+function thinkingEl(label = "Thinking") {
+  const wrap = el("div", "thinking-status");
+  wrap.append(el("span", "thinking-label", `${label}…`));
+  const dots = el("div", "typing");
+  dots.append(el("i"), el("i"), el("i"));
+  wrap.append(dots);
   return wrap;
 }
 
@@ -1454,18 +1516,52 @@ function promptNewProject() {
 }
 
 /* ============================================================
-   Code files
+   Code replies: save files, then write a short summary
    ============================================================ */
-function addFilesFromReply(item, reply) {
+// Runs after the code has finished streaming. Saves the files and asks the model for a short summary.
+async function finishCodeReply(item, reply, modelId) {
   const { answer } = splitThink(reply.content);
-  const found = extractCodeFiles(answer);
+  const found = extractFiles(answer);
+
+  if (!found.length) {
+    reply.summary = "I couldn't find a complete file in that reply. Try again, or ask for one file at a time.";
+    return;
+  }
+
   const now = Date.now();
   const made = found.map((f, i) => ({
     id: uid(), name: f.name, lang: f.lang, content: f.content,
     ownerId: item.id, messageId: reply.id, order: i, createdAt: now,
   }));
-  state.files = [...made, ...state.files].slice(0, 500);
-  return made;
+  if (state.items.includes(item)) {
+    state.files = [...made, ...state.files].slice(0, 500);
+  }
+  reply.artifactName = zipNameFor(item);
+  reply.summary = await summarizeFiles(made, modelId, item);
+}
+
+async function summarizeFiles(files, modelId, item) {
+  const names = files.map((f) => f.name).join(", ");
+  const body = files
+    .map((f) => `--- ${f.name} ---\n${f.content.slice(0, 2500)}`)
+    .join("\n\n")
+    .slice(0, 4000);
+  try {
+    const res = await engine.chat.completions.create({
+      messages: [
+        { role: "system", content: SUMMARY_SYSTEM },
+        { role: "user", content: body },
+      ],
+      stream: false,
+      temperature: 0.3,
+      max_tokens: 120,
+    });
+    const text = (res.choices?.[0]?.message?.content || "").replace(/\s+/g, " ").trim();
+    recordUsage(item, modelId, res.usage?.prompt_tokens ?? estTokens(body), res.usage?.completion_tokens ?? estTokens(text), false);
+    return text || `Created ${names}.`;
+  } catch {
+    return `Created ${names}.`;
+  }
 }
 
 function deleteFile(id) {
@@ -1652,7 +1748,8 @@ function avatarEl(role) {
 
 function createMessageEl(msg, { animate = false } = {}) {
   const streaming = msg === inFlight;
-  const waiting = streaming && msg.role === "assistant" && !msg.error && !(msg.content || "").trim();
+  const isCode = msg.mode === "code";
+  const waiting = streaming && msg.role === "assistant" && !msg.error && (isCode || !(msg.content || "").trim());
   const row = el("div", `msg ${msg.role}${animate ? " enter" : ""}${waiting ? " waiting" : ""}`);
   row.dataset.id = msg.id;
   row.append(avatarEl(msg.role));
@@ -1663,6 +1760,17 @@ function createMessageEl(msg, { animate = false } = {}) {
   if (msg.role === "user") {
     md.textContent = msg.content;
     bubble.append(md);
+  } else if (isCode) {
+    // Code replies never show the raw code in chat. They show "Thinking…" while building, then a summary.
+    if (streaming && !msg.error) md.append(thinkingEl("Thinking"));
+    else if (msg.summary) md.append(el("p", "code-summary", msg.summary));
+    bubble.append(md);
+    if (msg.error) bubble.append(el("div", "error", `⚠ ${msg.error}`));
+    if (msg.artifactName) {
+      const files = filesForMessage(msg.id);
+      if (files.length) bubble.append(downloadCard(files, msg.artifactName));
+    }
+    if (msg.stats) bubble.append(statsDisclosure(msg.stats));
   } else {
     const { think, answer, thinking } = splitThink(msg.content || "");
     updateThink(bubble, think, thinking);
@@ -1673,10 +1781,6 @@ function createMessageEl(msg, { animate = false } = {}) {
     }
     bubble.append(md);
     if (msg.error) bubble.append(el("div", "error", `⚠ ${msg.error}`));
-    if (msg.artifactName) {
-      const files = filesForMessage(msg.id);
-      if (files.length) bubble.append(downloadCard(files, msg.artifactName));
-    }
     const sources = sourcesEl(msg);
     if (sources) bubble.append(sources);
     if (msg.stats) bubble.append(statsDisclosure(msg.stats));
@@ -1852,7 +1956,7 @@ async function send() {
   autosize();
 
   const userMsg = { id: uid(), role: "user", content: text };
-  const reply = { id: uid(), role: "assistant", content: "" };
+  const reply = { id: uid(), role: "assistant", content: "", mode };
   item.messages.push(userMsg, reply);
   if (DEFAULT_TITLES.includes(item.title)) {
     const clean = text.replace(/\s+/g, " ");
@@ -1876,8 +1980,9 @@ async function send() {
   persist(true);
 
   try {
+    // Search is used in Chats only, so code replies don't pick up unrelated Wikipedia sources.
     let sources = [];
-    if (state.settings.search) {
+    if (state.settings.search && mode === "chat") {
       statusEl.textContent = "Searching Wikipedia…";
       statusEl.className = "status busy";
       try {
@@ -1919,7 +2024,8 @@ async function send() {
         if (firstTokenAt === null) firstTokenAt = performance.now();
         deltas += 1;
         reply.content += piece;
-        queueStreamRender(reply);
+        // Code replies stay on "Thinking…" until the files are ready, so no streaming redraw there.
+        if (mode !== "code") queueStreamRender(reply);
       }
     }
 
@@ -1941,6 +2047,10 @@ async function send() {
       stopped: stopRequested,
     };
     recordUsage(item, modelId, promptTokens, completionTokens);
+
+    if (mode === "code") {
+      await finishCodeReply(item, reply, modelId);
+    }
   } catch (err) {
     reply.error = err?.message || String(err);
   } finally {
@@ -1948,7 +2058,7 @@ async function send() {
     inFlight = null;
     generatingId = null;
     item.updatedAt = Date.now();
-    finalizeReply(item, reply, mode);
+    finalizeReply(item, reply);
     persist(true);
     updateSendButton();
     updateStatus();
@@ -1957,14 +2067,8 @@ async function send() {
   }
 }
 
-// Saves code files from project replies and shows the download card. Nothing downloads automatically.
-function finalizeReply(item, reply, mode) {
-  if (mode === "code" && !reply.error && reply.content && state.items.includes(item)) {
-    const made = addFilesFromReply(item, reply);
-    if (made.length) {
-      reply.artifactName = zipNameFor(item);
-    }
-  }
+// Swaps the streaming row for its final version and refreshes the sidebar and file strip.
+function finalizeReply(item, reply) {
   lastRendered.delete(reply.id);
   const row = thread.querySelector(`.msg[data-id="${reply.id}"]`);
   if (row) row.replaceWith(createMessageEl(reply));
