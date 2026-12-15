@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>LocalChat · In-browser AI</title>
+<title>Quill Intelligence</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%232f6f5e'%3E%3Cpath d='M21 3C13 3 7 8 6 15L9 18C16 17 21 11 21 3Z'/%3E%3Cpath d='M21 3L3 21' stroke='%232f6f5e' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <style>
@@ -48,6 +49,15 @@
   .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .scrim { display: none; }
 
+  .brand { display: flex; align-items: center; gap: 9px; padding: 4px 6px 2px; }
+  .brand-name { font-weight: 650; font-size: 15px; letter-spacing: -.01em; white-space: nowrap; }
+  .brand-mark {
+    width: 28px; height: 28px; border-radius: 9px; flex-shrink: 0;
+    background: var(--accent); color: var(--accent-ink);
+    display: grid; place-items: center;
+  }
+  .brand-mark svg { width: 16px; height: 16px; }
+
   .side-top { display: flex; gap: 6px; }
   .grow { flex: 1; }
   .seg {
@@ -67,10 +77,15 @@
   }
   .seg-btn.active .count { background: var(--accent); color: var(--accent-ink); }
 
-  .panel { flex: 1; min-height: 0; display: flex; flex-direction: column; animation: panelIn .3s var(--ease-out); }
-  .chat-list, .file-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; padding-right: 2px; }
-  .side-hint { font-size: 12px; color: var(--muted); margin: 2px 6px 8px; }
-  .side-empty { font-size: 13px; color: var(--muted); padding: 10px 8px; }
+  .panel { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; animation: panelIn .3s var(--ease-out); }
+  .chat-list, .file-list, .project-list { display: flex; flex-direction: column; gap: 2px; padding-right: 2px; }
+  .chat-list { flex: 1; overflow-y: auto; }
+  .code-scroll { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+  .section-label {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    font-size: 12px; color: var(--muted); padding: 6px 6px 2px;
+  }
+  .side-empty { font-size: 13px; color: var(--muted); padding: 8px; line-height: 1.5; }
   .side-foot { display: flex; gap: 6px; border-top: 1px solid var(--border); padding-top: 10px; }
   .side-foot .btn { flex: 1; text-align: center; }
 
@@ -78,15 +93,33 @@
     display: flex; align-items: center; gap: 2px; border-radius: 8px; padding-right: 2px;
     transition: background-color .2s var(--ease-out);
   }
-  .chat-item:hover { background: var(--hover); }
-  .chat-item.active { background: var(--hover); }
+  .chat-item:hover, .chat-item.active { background: var(--hover); }
   .chat-title {
     flex: 1; min-width: 0; text-align: left; background: none; border: 0; cursor: pointer;
     padding: 8px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
+  .chat-tag {
+    font-size: 11px; color: var(--muted); border: 1px solid var(--border); border-radius: 999px;
+    padding: 1px 7px; max-width: 84px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0;
+  }
   .chat-item .tiny { opacity: 0; transition: opacity .2s; }
   .chat-item:hover .tiny, .chat-item.active .tiny, .chat-item:focus-within .tiny { opacity: 1; }
   @media (hover: none) { .chat-item .tiny { opacity: 1; } }
+
+  .project-item {
+    display: flex; align-items: center; gap: 2px; border-radius: 8px; padding-right: 2px;
+    transition: background-color .2s var(--ease-out);
+  }
+  .project-item:hover, .project-item.active { background: var(--hover); }
+  .project-item.active .project-name { font-weight: 650; }
+  .project-name {
+    flex: 1; min-width: 0; text-align: left; background: none; border: 0; cursor: pointer;
+    padding: 8px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .project-count { font-size: 11px; color: var(--muted); padding: 0 4px; flex-shrink: 0; }
+  .project-item .tiny { opacity: 0; transition: opacity .2s; }
+  .project-item:hover .tiny, .project-item.active .tiny, .project-item:focus-within .tiny { opacity: 1; }
+  @media (hover: none) { .project-item .tiny { opacity: 1; } }
 
   .file-item {
     display: flex; align-items: center; gap: 6px; padding: 8px; border-radius: 8px;
@@ -102,11 +135,11 @@
   @media (hover: none) { .file-actions { opacity: 1; } }
 
   /* ---------- Controls ---------- */
-  .btn, .icon-btn, .chip, .chip-toggle, .send-btn, .cb-btn, .action-btn {
+  .btn, .icon-btn, .chip, .chip-toggle, .send-btn, .cb-btn, .action-btn, .link-btn {
     transition: background-color .2s var(--ease-out), color .2s, transform .15s var(--ease-out), opacity .2s, border-color .2s;
   }
-  .btn, .chip, .chip-toggle, .send-btn, .cb-btn, .action-btn, .icon-btn { cursor: pointer; }
-  .btn:active, .chip:active, .chip-toggle:active, .send-btn:not(:disabled):active, .cb-btn:active, .action-btn:active, .icon-btn:active {
+  .btn, .chip, .chip-toggle, .send-btn, .cb-btn, .action-btn, .icon-btn, .link-btn { cursor: pointer; }
+  .btn:active, .chip:active, .chip-toggle:active, .send-btn:not(:disabled):active, .cb-btn:active, .action-btn:active, .icon-btn:active, .link-btn:active {
     transform: scale(.96);
   }
   .btn {
@@ -117,6 +150,7 @@
   .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 600; }
   .btn.primary:hover { background: var(--accent); filter: brightness(1.06); }
   .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn.full { width: 100%; }
   .icon-btn {
     width: 34px; height: 34px; border-radius: 8px; border: 0; background: transparent;
     font-size: 16px; flex-shrink: 0; display: inline-grid; place-items: center;
@@ -129,10 +163,13 @@
   }
   .action-btn:hover { background: var(--hover); color: var(--text); }
   .action-btn.danger:hover { color: var(--danger); }
+  .link-btn {
+    background: none; border: 0; padding: 2px 4px; font-size: 12px; color: var(--muted); border-radius: 6px;
+  }
+  .link-btn:hover { color: var(--text); background: var(--hover); }
   .select {
     background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
-    padding: 6px 8px; font-size: 14px; max-width: 260px; cursor: pointer;
-    transition: border-color .2s;
+    padding: 6px 8px; font-size: 14px; max-width: 260px; cursor: pointer; transition: border-color .2s;
   }
   .select:hover { border-color: var(--muted); }
   .select:disabled { opacity: .6; }
@@ -141,6 +178,9 @@
     display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
     padding: 10px 14px; border-bottom: 1px solid var(--border);
   }
+  .topbar-brand { display: flex; align-items: center; gap: 8px; font-weight: 650; font-size: 14px; white-space: nowrap; }
+  .topbar-brand .brand-mark { width: 24px; height: 24px; border-radius: 7px; }
+  .topbar-brand .brand-mark svg { width: 13px; height: 13px; }
   .spacer { flex: 1; }
   .status {
     font-size: 12px; color: var(--muted); padding: 3px 9px; border-radius: 999px;
@@ -183,6 +223,7 @@
     width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center;
     font-size: 11px; font-weight: 700; background: var(--accent); color: var(--accent-ink);
   }
+  .avatar svg { width: 15px; height: 15px; }
   .msg.user .avatar { background: var(--hover); color: var(--muted); }
   .bubble { min-width: 0; flex: 1; }
   .msg.user .bubble { flex: 0 1 auto; max-width: 85%; background: var(--user); border-radius: 18px; padding: 9px 16px; }
@@ -215,8 +256,7 @@
 
   .codeblock {
     margin: 1em 0; border-radius: 10px; overflow: hidden;
-    border: 1px solid #2d333b; background: var(--code-bg);
-    animation: fadeIn .3s var(--ease-out);
+    border: 1px solid #2d333b; background: var(--code-bg); animation: fadeIn .3s var(--ease-out);
   }
   .cb-head {
     display: flex; justify-content: space-between; align-items: center; gap: 8px;
@@ -232,13 +272,12 @@
   .codeblock pre { margin: 0; padding: 12px 14px; overflow-x: auto; }
   .codeblock code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.55; background: none; padding: 0; }
 
-  /* Disclosures (reasoning + stats) use a grid-row trick so height animates smoothly */
+  /* Disclosures animate height with grid-template-rows */
   .disclosure { margin-top: 2px; }
   .disclosure.think { margin: 0 0 10px; }
   .disc-toggle {
     display: inline-flex; align-items: center; gap: 6px; background: none; border: 0;
-    padding: 4px 0; font-size: 12.5px; color: var(--muted); cursor: pointer;
-    transition: color .2s;
+    padding: 4px 0; font-size: 12.5px; color: var(--muted); cursor: pointer; transition: color .2s;
   }
   .disc-toggle:hover { color: var(--text); }
   .disc-chevron { display: inline-block; transition: transform .3s var(--ease-out); }
@@ -249,8 +288,7 @@
   .disc-body {
     margin-top: 6px; padding: 10px 12px; border-left: 2px solid var(--border);
     font-size: 13px; color: var(--muted); white-space: pre-wrap; word-break: break-word;
-    opacity: 0; transform: translateY(-4px);
-    transition: opacity .3s var(--ease-out), transform .3s var(--ease-out);
+    opacity: 0; transform: translateY(-4px); transition: opacity .3s var(--ease-out), transform .3s var(--ease-out);
   }
   .disclosure.open > .disc-wrap .disc-body { opacity: 1; transform: none; }
   .disclosure.thinking .disc-label { animation: pulse 1.4s ease-in-out infinite; }
@@ -269,6 +307,8 @@
   .typing i:nth-child(3) { animation-delay: .4s; }
 
   .empty { text-align: center; margin-top: 12vh; animation: fadeUp .5s var(--ease-out); }
+  .empty .empty-mark { width: 44px; height: 44px; margin: 0 auto 14px; border-radius: 14px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; }
+  .empty .empty-mark svg { width: 22px; height: 22px; }
   .empty h1 { font-size: 26px; font-weight: 650; letter-spacing: -.01em; margin: 0 0 8px; }
   .empty p { color: var(--muted); margin: 0 auto; max-width: 480px; font-size: 14px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 22px; }
@@ -301,15 +341,13 @@
   .modal {
     position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.45);
     display: grid; place-items: center; padding: 16px;
-    opacity: 0; visibility: hidden;
-    transition: opacity .25s var(--ease-out), visibility .25s;
+    opacity: 0; visibility: hidden; transition: opacity .25s var(--ease-out), visibility .25s;
   }
   .modal.open { opacity: 1; visibility: visible; }
   .modal-card {
     background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 22px;
     width: min(520px, 100%); display: flex; flex-direction: column; gap: 16px;
-    transform: translateY(10px) scale(.98);
-    transition: transform .3s var(--ease-out);
+    transform: translateY(10px) scale(.98); transition: transform .3s var(--ease-out);
   }
   .modal.open .modal-card { transform: none; }
   .modal-card h2 { margin: 0; font-size: 18px; }
@@ -337,8 +375,7 @@
   @media (max-width: 800px) {
     .sidebar {
       position: fixed; inset: 0 auto 0 0; z-index: 40; width: min(84vw, 300px);
-      transform: translateX(-102%);
-      transition: transform .34s var(--ease-out), box-shadow .34s;
+      transform: translateX(-102%); transition: transform .34s var(--ease-out), box-shadow .34s;
       box-shadow: 0 0 0 rgba(0,0,0,0);
     }
     .sidebar-inner { width: min(84vw, 300px); }
@@ -351,6 +388,7 @@
     .drawer-open .scrim { opacity: 1; pointer-events: auto; }
     .msg.user .bubble { max-width: 92%; }
     .select { max-width: 170px; }
+    .topbar-brand .brand-name-long { display: none; }
   }
 
   /* ---------- Keyframes ---------- */
@@ -375,6 +413,13 @@
 <div class="app" id="app">
   <aside class="sidebar" id="sidebar" aria-label="Sidebar">
     <div class="sidebar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M21 3C13 3 7 8 6 15L9 18C16 17 21 11 21 3Z" fill="currentColor"/><path d="M21 3L3 21" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </span>
+        <span class="brand-name">Quill Intelligence</span>
+      </div>
+
       <div class="side-top">
         <button id="newChatBtn" class="btn primary grow">+ New chat</button>
         <button id="collapseBtn" class="icon-btn" title="Hide sidebar" aria-label="Hide sidebar">‹</button>
@@ -390,13 +435,23 @@
       </div>
 
       <div class="panel hidden" id="codePanel">
-        <p class="side-hint">Complete files from replies appear here. Try asking for one, like "make a Python snake game".</p>
-        <div class="file-list" id="fileList"></div>
+        <button id="startProjectBtn" class="btn primary full" title="Create a project that saves its chats and files">+ Start new project</button>
+        <div class="code-scroll">
+          <div class="section-label">
+            <span>Projects</span>
+          </div>
+          <div class="project-list" id="projectList"></div>
+          <div class="section-label">
+            <span id="filesLabel">All files</span>
+            <button id="showAllBtn" class="link-btn hidden" title="Show files from every project">Show all</button>
+          </div>
+          <div class="file-list" id="fileList"></div>
+        </div>
       </div>
 
       <div class="side-foot">
-        <button id="exportBtn" class="btn" title="Download chats and files as JSON">Export</button>
-        <label class="btn" title="Import a LocalChat JSON backup" style="text-align:center;">
+        <button id="exportBtn" class="btn" title="Download chats, projects and files as JSON">Export</button>
+        <label class="btn" title="Import a Quill Intelligence backup" style="text-align:center;">
           Import
           <input type="file" id="importInput" accept="application/json,.json" hidden />
         </label>
@@ -408,6 +463,12 @@
   <main class="main">
     <header class="topbar">
       <button id="menuBtn" class="icon-btn" title="Toggle sidebar" aria-label="Toggle sidebar">☰</button>
+      <div class="topbar-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M21 3C13 3 7 8 6 15L9 18C16 17 21 11 21 3Z" fill="currentColor"/><path d="M21 3L3 21" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </span>
+        <span class="brand-name-long">Quill Intelligence</span>
+      </div>
       <select id="modelSelect" class="select" aria-label="Model"></select>
       <span id="engineStatus" class="status">Not loaded</span>
       <div class="spacer"></div>
@@ -431,10 +492,10 @@
 
     <footer class="composer-wrap">
       <div class="composer">
-        <textarea id="input" rows="1" placeholder="Message your local model…" aria-label="Message"></textarea>
+        <textarea id="input" rows="1" placeholder="Message Quill Intelligence…" aria-label="Message"></textarea>
         <button id="sendBtn" class="send-btn" title="Send (Enter)" aria-label="Send">↑</button>
       </div>
-      <div class="fine">Inference runs on your device. Chats stay in this browser unless you export them.</div>
+      <div class="fine">Quill Intelligence runs on your device. Chats stay in this browser unless you export them.</div>
     </footer>
   </main>
 </div>
@@ -486,18 +547,20 @@ import DOMPurify from "https://cdn.jsdelivr.net/npm/dompurify@3.1.6/+esm";
    doesn't ship is hidden automatically and logged to the console.
    ============================================================ */
 const MODELS = [
-  { id: "SmolLM2-135M-Instruct-q0f16-MLC",     label: "SmolLM2 · 135M (smallest)" },
-  { id: "SmolLM2-360M-Instruct-q4f16_1-MLC",   label: "SmolLM2 · 360M" },
-  { id: "Qwen2.5-0.5B-Instruct-q4f16_1-MLC",   label: "Qwen 2.5 · 0.5B" },
+  { id: "SmolLM2-135M-Instruct-q0f16-MLC",         label: "SmolLM2 · 135M (smallest)" },
+  { id: "SmolLM2-360M-Instruct-q4f16_1-MLC",       label: "SmolLM2 · 360M" },
+  { id: "Qwen2.5-0.5B-Instruct-q4f16_1-MLC",       label: "Qwen 2.5 · 0.5B" },
   { id: "Qwen2.5-Coder-0.5B-Instruct-q4f16_1-MLC", label: "Qwen 2.5 Coder · 0.5B (code)" },
-  { id: "Llama-3.2-1B-Instruct-q4f16_1-MLC",   label: "Llama 3.2 · 1B Instruct" },
+  { id: "Llama-3.2-1B-Instruct-q4f16_1-MLC",       label: "Llama 3.2 · 1B Instruct" },
   { id: "Qwen2.5-Coder-1.5B-Instruct-q4f16_1-MLC", label: "Qwen 2.5 Coder · 1.5B (code)" },
-  { id: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",   label: "Qwen 2.5 · 1.5B Instruct" },
-  { id: "Phi-3.5-mini-instruct-q4f16_1-MLC",   label: "Phi 3.5 mini · Instruct" },
-  { id: "SmolLM2-1.7B-Instruct-q4f16_1-MLC",   label: "SmolLM2 · 1.7B Instruct" },
+  { id: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",       label: "Qwen 2.5 · 1.5B Instruct" },
+  { id: "Phi-3.5-mini-instruct-q4f16_1-MLC",       label: "Phi 3.5 mini · Instruct" },
+  { id: "SmolLM2-1.7B-Instruct-q4f16_1-MLC",       label: "SmolLM2 · 1.7B Instruct" },
 ];
 
+// Kept the same storage key so existing chats, files, and settings still load.
 const STORE_KEY = "localchat.v1";
+const APP_NAME = "Quill Intelligence";
 const MAX_HISTORY_MESSAGES = 24;
 
 const SINGLE_FILE_RULE =
@@ -508,6 +571,11 @@ const SINGLE_FILE_RULE =
 const REASON_RULE =
   "Before your final answer, reason through the problem inside <think> and </think> tags. Keep the reasoning brief. " +
   "Write the final answer after the closing tag.";
+
+const QUILL_SVG =
+  '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+  '<path d="M21 3C13 3 7 8 6 15L9 18C16 17 21 11 21 3Z" fill="currentColor"/>' +
+  '<path d="M21 3L3 21" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
 
 const EXT = {
   python: "py", py: "py", javascript: "js", js: "js", jsx: "jsx", typescript: "ts", ts: "ts", tsx: "tsx",
@@ -535,6 +603,7 @@ const isMobile = () => matchMedia("(max-width: 800px)").matches;
 const isValidMessage = (m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string";
 const isValidChat = (c) => c && typeof c.id === "string" && typeof c.title === "string" && Array.isArray(c.messages);
 const isValidFile = (f) => f && typeof f.id === "string" && typeof f.name === "string" && typeof f.content === "string";
+const isValidProject = (p) => p && typeof p.id === "string" && typeof p.name === "string";
 const normalizeChat = (c) => ({
   ...c,
   messages: c.messages.filter(isValidMessage).map((m) => ({ ...m, id: typeof m.id === "string" ? m.id : uid() })),
@@ -545,8 +614,12 @@ const normalizeChat = (c) => ({
    ============================================================ */
 const app = $("#app");
 const chatList = $("#chatList");
+const projectList = $("#projectList");
 const fileList = $("#fileList");
 const fileCount = $("#fileCount");
+const filesLabel = $("#filesLabel");
+const showAllBtn = $("#showAllBtn");
+const startProjectBtn = $("#startProjectBtn");
 const chatsPanel = $("#chatsPanel");
 const codePanel = $("#codePanel");
 const tabButtons = [...document.querySelectorAll(".seg-btn")];
@@ -591,7 +664,7 @@ const previewClose = $("#previewClose");
    ============================================================ */
 const DEFAULT_SETTINGS = {
   model: MODELS[0].id,
-  systemPrompt: "You are a helpful, precise assistant. Use Markdown when it helps.",
+  systemPrompt: `You are ${APP_NAME}, a helpful, precise assistant. Use Markdown when it helps.`,
   temperature: 0.7,
   maxTokens: 1024,
   theme: matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark",
@@ -600,17 +673,29 @@ const DEFAULT_SETTINGS = {
   reasonFirst: false,
 };
 
+// Clears any project reference that points at a project that no longer exists.
+function cleanProjectRefs(s) {
+  const ids = new Set(s.projects.map((p) => p.id));
+  const fix = (x) => ({ ...x, projectId: x.projectId && ids.has(x.projectId) ? x.projectId : null });
+  s.chats = s.chats.map(fix);
+  s.files = s.files.map(fix);
+  if (!ids.has(s.activeProjectId)) s.activeProjectId = null;
+  return s;
+}
+
 function loadState() {
-  const fallback = { chats: [], activeId: null, files: [], settings: { ...DEFAULT_SETTINGS } };
+  const fallback = { projects: [], activeProjectId: null, chats: [], activeId: null, files: [], settings: { ...DEFAULT_SETTINGS } };
   try {
     const raw = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
     if (!raw || typeof raw !== "object") return fallback;
-    return {
+    return cleanProjectRefs({
+      projects: Array.isArray(raw.projects) ? raw.projects.filter(isValidProject) : [],
+      activeProjectId: typeof raw.activeProjectId === "string" ? raw.activeProjectId : null,
       chats: Array.isArray(raw.chats) ? raw.chats.filter(isValidChat).map(normalizeChat) : [],
       activeId: typeof raw.activeId === "string" ? raw.activeId : null,
       files: Array.isArray(raw.files) ? raw.files.filter(isValidFile) : [],
       settings: { ...DEFAULT_SETTINGS, ...(raw.settings && typeof raw.settings === "object" ? raw.settings : {}) },
-    };
+    });
   } catch {
     return fallback;
   }
@@ -705,7 +790,6 @@ function extractCodeFiles(text) {
     const lang = (m[1] || "").toLowerCase();
     const code = m[2].replace(/\n$/, "");
     const { name, explicit } = guessFileName(code, lang);
-    // Keep blocks that name a file, or that are substantial enough to be a real program.
     if (explicit || code.split("\n").length >= 8) out.push({ name, lang, content: code });
   }
   return out;
@@ -768,7 +852,7 @@ function renderMarkdown(text) {
 }
 
 /* ============================================================
-   Disclosure widgets (animated via grid-template-rows)
+   Disclosures (animated via grid-template-rows)
    ============================================================ */
 function createDisclosure(kind, label) {
   const root = el("div", `disclosure ${kind}`);
@@ -897,7 +981,7 @@ async function ensureModel() {
     engine = null;
     loadedModel = null;
     const hint = /NetworkError|Failed to fetch/i.test(String(err?.message))
-      ? "\nA network request failed. Make sure you're on http://localhost:8000 in Chrome or Edge, that no VPN or proxy blocks huggingface.co, and that the connection is stable. Then press Send to resume."
+      ? "\nA network request failed. Make sure you're on the correct address in Chrome or Edge, that no VPN or proxy blocks huggingface.co, and that the connection is stable. Then press Send to resume."
       : "";
     throw new Error(`Model failed to load (${modelId}): ${err?.message || err}${hint}`);
   } finally {
@@ -906,10 +990,69 @@ async function ensureModel() {
 }
 
 /* ============================================================
+   Projects
+   ============================================================ */
+function createProject(name) {
+  const project = { id: uid(), name, createdAt: Date.now(), updatedAt: Date.now() };
+  state.projects.unshift(project);
+  state.activeProjectId = project.id;
+  persist(true);
+  return project;
+}
+
+function openProject(id) {
+  state.activeProjectId = id;
+  persist(true);
+  renderCodePanel();
+}
+
+function showAllFiles() {
+  state.activeProjectId = null;
+  persist(true);
+  renderCodePanel();
+}
+
+function renameProject(id) {
+  const project = state.projects.find((p) => p.id === id);
+  if (!project) return;
+  const name = prompt("Rename project", project.name);
+  if (name && name.trim()) {
+    project.name = name.trim().slice(0, 120);
+    project.updatedAt = Date.now();
+    persist(true);
+    renderAll();
+  }
+}
+
+function deleteProject(id) {
+  const project = state.projects.find((p) => p.id === id);
+  if (!project) return;
+  if (!confirm(`Delete the project "${project.name}"? Its chats and files will move to All files and won't be lost.`)) return;
+  state.projects = state.projects.filter((p) => p.id !== id);
+  cleanProjectRefs(state);
+  persist(true);
+  renderAll();
+}
+
+function startNewProject() {
+  const name = prompt("Name your new project", `Project ${state.projects.length + 1}`);
+  if (name === null) return;
+  const project = createProject(name.trim() || `Project ${state.projects.length + 1}`);
+  createChat(true, project.id);
+  setSidebarTab("chats");
+  renderAll();
+  closeDrawer();
+  input.focus();
+}
+
+/* ============================================================
    Chats
    ============================================================ */
-function createChat(activate = true) {
-  const chat = { id: uid(), title: "New chat", messages: [], createdAt: Date.now(), updatedAt: Date.now() };
+function createChat(activate = true, projectId = state.activeProjectId) {
+  const chat = {
+    id: uid(), title: "New chat", messages: [], projectId: projectId ?? null,
+    createdAt: Date.now(), updatedAt: Date.now(),
+  };
   state.chats.unshift(chat);
   if (activate) state.activeId = chat.id;
   persist(true);
@@ -943,7 +1086,7 @@ function deleteChat(id) {
   if (!confirm(`Delete "${chat.title}"? Its code files stay in the Code tab.`)) return;
   if (busy && id === state.activeId) stopGeneration();
   state.chats = state.chats.filter((c) => c.id !== id);
-  if (!state.chats.length) createChat(false);
+  if (!state.chats.length) createChat(false, null);
   if (!state.chats.some((c) => c.id === state.activeId)) state.activeId = state.chats[0].id;
   persist(true);
   renderAll();
@@ -958,7 +1101,7 @@ function addFilesFromReply(chat, reply) {
   for (const f of found.reverse()) {
     state.files.unshift({
       id: uid(), name: f.name, lang: f.lang, content: f.content,
-      chatId: chat.id, messageId: reply.id, createdAt: Date.now(),
+      chatId: chat.id, projectId: chat.projectId ?? null, messageId: reply.id, createdAt: Date.now(),
     });
   }
   state.files = state.files.slice(0, 300);
@@ -969,17 +1112,64 @@ function deleteFile(id) {
   if (!file || !confirm(`Delete ${file.name}? This can't be undone.`)) return;
   state.files = state.files.filter((f) => f.id !== id);
   persist(true);
+  renderCodePanel();
+}
+
+function renderCodePanel() {
+  renderProjectList();
   renderFileList();
+}
+
+function renderProjectList() {
+  projectList.replaceChildren();
+  if (!state.projects.length) {
+    projectList.append(el("div", "side-empty", "No projects yet. Start one above to keep related chats and files together."));
+    return;
+  }
+  for (const p of state.projects) {
+    const row = el("div", "project-item" + (p.id === state.activeProjectId ? " active" : ""));
+    const open = el("button", "project-name", p.name);
+    open.type = "button";
+    open.title = `Open ${p.name}`;
+    open.onclick = () => openProject(p.id);
+
+    const count = el("span", "project-count", String(state.files.filter((f) => f.projectId === p.id).length));
+    count.title = "Code files in this project";
+
+    const rename = el("button", "icon-btn tiny", "✎");
+    rename.type = "button";
+    rename.title = "Rename project";
+    rename.setAttribute("aria-label", `Rename ${p.name}`);
+    rename.onclick = () => renameProject(p.id);
+
+    const del = el("button", "icon-btn tiny", "✕");
+    del.type = "button";
+    del.title = "Delete project";
+    del.setAttribute("aria-label", `Delete ${p.name}`);
+    del.onclick = () => deleteProject(p.id);
+
+    row.append(open, count, rename, del);
+    projectList.append(row);
+  }
 }
 
 function renderFileList() {
   fileList.replaceChildren();
   fileCount.textContent = String(state.files.length);
-  if (!state.files.length) {
-    fileList.append(el("div", "side-empty", "No code files yet."));
+
+  const project = state.projects.find((p) => p.id === state.activeProjectId);
+  filesLabel.textContent = project ? `Files in ${project.name}` : "All files";
+  showAllBtn.classList.toggle("hidden", !project);
+
+  const files = project ? state.files.filter((f) => f.projectId === project.id) : state.files;
+  if (!files.length) {
+    fileList.append(el("div", "side-empty", project
+      ? "No code files in this project yet. Ask for a complete file in a chat inside it."
+      : "No code files yet. Try asking for one, like \"make a Python snake game\"."));
     return;
   }
-  for (const f of state.files) {
+
+  for (const f of files) {
     const row = el("div", "file-item");
     const meta = el("div", "file-meta");
     const chat = state.chats.find((c) => c.id === f.chatId);
@@ -989,6 +1179,7 @@ function renderFileList() {
       el("div", "file-sub", `${chat ? chat.title : "Deleted chat"} · ${lines} lines`),
     );
     const actions = el("div", "file-actions");
+
     const view = el("button", "action-btn", "View");
     view.type = "button";
     view.onclick = () => openPreview(f);
@@ -1014,8 +1205,6 @@ function renderFileList() {
     row.append(meta, actions);
     fileList.append(row);
   }
-  fileCount.classList.remove("bump");
-  void fileCount.offsetWidth;
 }
 
 /* ============================================================
@@ -1023,7 +1212,7 @@ function renderFileList() {
    ============================================================ */
 function renderAll() {
   renderSidebar();
-  renderFileList();
+  renderCodePanel();
   renderThread();
   updateStatus();
   updateToggles();
@@ -1033,11 +1222,15 @@ function renderSidebar() {
   chatList.replaceChildren();
   const sorted = [...state.chats].sort((a, b) => b.updatedAt - a.updatedAt);
   for (const chat of sorted) {
+    const project = state.projects.find((p) => p.id === chat.projectId);
     const row = el("div", "chat-item" + (chat.id === state.activeId ? " active" : ""));
     const title = el("button", "chat-title", chat.title);
     title.type = "button";
-    title.title = chat.title;
+    title.title = project ? `${chat.title} · ${project.name}` : chat.title;
     title.onclick = () => selectChat(chat.id);
+    row.append(title);
+
+    if (project) row.append(el("span", "chat-tag", project.name));
 
     const rename = el("button", "icon-btn tiny", "✎");
     rename.type = "button";
@@ -1051,15 +1244,18 @@ function renderSidebar() {
     del.setAttribute("aria-label", "Delete chat");
     del.onclick = (e) => { e.stopPropagation(); deleteChat(chat.id); };
 
-    row.append(title, rename, del);
+    row.append(rename, del);
     chatList.append(row);
   }
 }
 
 function emptyState() {
   const wrap = el("div", "empty");
-  wrap.append(el("h1", "", "What would you like to work on?"));
-  wrap.append(el("p", "", "Everything runs on this device. The first message downloads the model once, and it is cached for future visits."));
+  const mark = el("div", "empty-mark");
+  mark.innerHTML = QUILL_SVG;
+  wrap.append(mark);
+  wrap.append(el("h1", "", "What would you like to write, build, or figure out?"));
+  wrap.append(el("p", "", `${APP_NAME} runs on this device. The first message downloads the model once, and it is cached for future visits.`));
   const chips = el("div", "chips");
   for (const suggestion of [
     "Explain WebGPU in simple terms",
@@ -1086,10 +1282,21 @@ function typingEl() {
   return typing;
 }
 
+function avatarEl(role) {
+  const av = el("div", role === "user" ? "avatar" : "avatar quill-avatar");
+  if (role === "user") av.textContent = "You";
+  else {
+    av.innerHTML = QUILL_SVG;
+    av.setAttribute("aria-label", APP_NAME);
+    av.title = APP_NAME;
+  }
+  return av;
+}
+
 function createMessageEl(msg, { animate = false } = {}) {
   const row = el("div", `msg ${msg.role}${animate ? " enter" : ""}`);
   row.dataset.id = msg.id;
-  row.append(el("div", "avatar", msg.role === "user" ? "You" : "AI"));
+  row.append(avatarEl(msg.role));
 
   const bubble = el("div", "bubble");
   const md = el("div", "md");
@@ -1258,6 +1465,10 @@ async function send() {
     chat.title = clean.slice(0, 48) + (clean.length > 48 ? "…" : "");
   }
   chat.updatedAt = Date.now();
+  if (chat.projectId) {
+    const project = state.projects.find((p) => p.id === chat.projectId);
+    if (project) project.updatedAt = Date.now();
+  }
 
   busy = true;
   inFlight = reply;
@@ -1326,13 +1537,13 @@ async function send() {
   }
 }
 
-// Swaps the streaming row for its final rendering, and collects code files from successful replies.
+// Swaps the streaming row for its final rendering and collects code files from successful replies.
 function finalizeReply(chat, reply) {
   if (!reply.error && reply.content) addFilesFromReply(chat, reply);
   const row = thread.querySelector(`.msg[data-id="${reply.id}"]`);
   if (row) row.replaceWith(createMessageEl(reply));
   renderSidebar();
-  renderFileList();
+  renderCodePanel();
 }
 
 function stopGeneration() {
@@ -1409,13 +1620,14 @@ function closeDrawer() {
 }
 
 /* ============================================================
-   Export / import (chats + code files)
+   Export / import (chats, projects, files)
    ============================================================ */
 function exportChats() {
   const payload = {
-    app: "localchat",
-    version: 2,
+    app: "quill-intelligence",
+    version: 3,
     exportedAt: new Date().toISOString(),
+    projects: state.projects,
     chats: state.chats,
     files: state.files,
     settings: state.settings,
@@ -1423,12 +1635,12 @@ function exportChats() {
   const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
   const a = el("a");
   a.href = url;
-  a.download = `localchat-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `quill-intelligence-backup-${new Date().toISOString().slice(0, 10)}.json`;
   document.body.append(a);
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  setNotice(`Exported ${state.chats.length} chat(s) and ${state.files.length} file(s).`, "ok");
+  setNotice(`Exported ${state.projects.length} project(s), ${state.chats.length} chat(s), and ${state.files.length} file(s).`, "ok");
 }
 
 async function importChats() {
@@ -1437,9 +1649,16 @@ async function importChats() {
   if (!file) return;
   try {
     const data = JSON.parse(await file.text());
+    const incomingProjects = Array.isArray(data?.projects) ? data.projects.filter(isValidProject) : [];
     const incoming = Array.isArray(data?.chats) ? data.chats.filter(isValidChat).map(normalizeChat) : [];
     const incomingFiles = Array.isArray(data?.files) ? data.files.filter(isValidFile) : [];
-    if (!incoming.length && !incomingFiles.length) throw new Error("no chats or files were found in this file");
+    if (!incoming.length && !incomingFiles.length && !incomingProjects.length) {
+      throw new Error("no projects, chats, or files were found in this file");
+    }
+
+    const projectsById = new Map(state.projects.map((p) => [p.id, p]));
+    for (const p of incomingProjects) projectsById.set(p.id, p);
+    state.projects = [...projectsById.values()];
 
     const byId = new Map(state.chats.map((c) => [c.id, c]));
     for (const chat of incoming) byId.set(chat.id, chat);
@@ -1449,10 +1668,11 @@ async function importChats() {
     for (const f of incomingFiles) filesById.set(f.id, f);
     state.files = [...filesById.values()].slice(0, 300);
 
+    cleanProjectRefs(state);
     if (!state.chats.some((c) => c.id === state.activeId)) state.activeId = state.chats[0].id;
     persist(true);
     renderAll();
-    setNotice(`Imported ${incoming.length} chat(s) and ${incomingFiles.length} file(s).`, "ok");
+    setNotice(`Imported ${incomingProjects.length} project(s), ${incoming.length} chat(s), and ${incomingFiles.length} file(s).`, "ok");
   } catch (err) {
     setNotice(`Import failed: ${err.message}`, "error");
   }
@@ -1468,6 +1688,9 @@ function bindEvents() {
     closeDrawer();
     input.focus();
   };
+  startProjectBtn.onclick = startNewProject;
+  showAllBtn.onclick = showAllFiles;
+
   menuBtn.onclick = toggleSidebar;
   collapseBtn.onclick = toggleSidebar;
   scrim.onclick = closeDrawer;
@@ -1550,7 +1773,7 @@ function bindEvents() {
    Boot
    ============================================================ */
 async function init() {
-  if (!state.chats.length) createChat(false);
+  if (!state.chats.length) createChat(false, null);
   if (!state.chats.some((c) => c.id === state.activeId)) state.activeId = state.chats[0].id;
 
   applyTheme();
