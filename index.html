@@ -232,6 +232,19 @@
   .codeblock pre { margin: 0; padding: 12px 14px; overflow-x: auto; }
   .codeblock code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.55; background: none; padding: 0; }
 
+  /* Download card under a code reply */
+  .dl-card {
+    margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel);
+  }
+  .dl-info { min-width: 0; display: flex; flex-direction: column; }
+  .dl-title {
+    font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13.5px; font-weight: 600;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .dl-sub { font-size: 12px; color: var(--muted); }
+  .dl-card .btn { flex-shrink: 0; white-space: nowrap; }
+
   /* Disclosures animate height with grid-template-rows */
   .disclosure { margin-top: 2px; }
   .disclosure.think { margin: 0 0 10px; }
@@ -604,12 +617,13 @@ const DEFAULT_CONTEXT = 4096;
 const DEFAULT_TITLES = ["New chat", "Untitled project"];
 
 const CODE_SYSTEM =
-  "You are Quill Intelligence's coding assistant. Write correct, complete, runnable code that does what the user asked. Keep explanations short.";
-const SINGLE_FILE_RULE =
-  'When the user asks for code, reply with exactly one complete, runnable file in a single fenced code block. ' +
-  'Put the filename on the first line inside the block as a comment, for example "# file: game.py" for Python or ' +
-  '"// file: app.js" for JavaScript, using that language\'s comment syntax. Never use placeholders such as "...", ' +
-  '"rest of code here", or TODO stubs. Write one short sentence before the block and nothing after it.';
+  "You are Quill Intelligence's coding assistant. Write correct, complete, runnable code that does what the user asked.";
+// Code replies: a short note first, then the files, then nothing else.
+const CODE_RULE =
+  "Reply in this order. First, write one or two short plain sentences saying what you made or changed. " +
+  "Then put each complete file in its own fenced code block. Put the filename on the first line inside each block as a comment, " +
+  'for example "# file: game.py" for Python or "// file: app.js" for JavaScript, using that language\'s comment syntax. ' +
+  'Never use placeholders such as "...", "rest of code here", or TODO stubs. Write nothing after the last code block.';
 const REASON_RULE =
   "Before your final answer, reason through the problem inside <think> and </think> tags. Keep the reasoning brief. " +
   "Write the final answer after the closing tag.";
@@ -656,8 +670,92 @@ const estTokens = (text) => Math.ceil((text || "").length / 4);
 const estPrompt = (msgs) => msgs.reduce((n, m) => n + estTokens(m.content) + 4, 0);
 
 /* ============================================================
-   Web search (Wikipedia). Needs no key, no server, and no setup.
-   Wikipedia's API allows browser requests when origin=* is set.
+   Zip (store only, no compression). Builds a real .zip file
+   in the browser with no library.
+   ============================================================ */
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32(bytes) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+
+function makeZip(files) {
+  const enc = new TextEncoder();
+  const now = new Date();
+  const dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | Math.floor(now.getSeconds() / 2);
+  const parts = [];
+  const central = [];
+  let offset = 0;
+
+  for (const f of files) {
+    const name = enc.encode(f.name);
+    const data = enc.encode(f.content);
+    const crc = crc32(data);
+
+    const local = new DataView(new ArrayBuffer(30));
+    local.setUint32(0, 0x04034b50, true);
+    local.setUint16(4, 20, true);
+    local.setUint16(6, 0x0800, true);      // UTF-8 file names
+    local.setUint16(8, 0, true);           // stored, no compression
+    local.setUint16(10, dosTime, true);
+    local.setUint16(12, dosDate, true);
+    local.setUint32(14, crc, true);
+    local.setUint32(18, data.length, true);
+    local.setUint32(22, data.length, true);
+    local.setUint16(26, name.length, true);
+    local.setUint16(28, 0, true);
+    parts.push(new Uint8Array(local.buffer), name, data);
+
+    const cd = new DataView(new ArrayBuffer(46));
+    cd.setUint32(0, 0x02014b50, true);
+    cd.setUint16(4, 20, true);
+    cd.setUint16(6, 20, true);
+    cd.setUint16(8, 0x0800, true);
+    cd.setUint16(10, 0, true);
+    cd.setUint16(12, dosTime, true);
+    cd.setUint16(14, dosDate, true);
+    cd.setUint32(16, crc, true);
+    cd.setUint32(20, data.length, true);
+    cd.setUint32(24, data.length, true);
+    cd.setUint16(28, name.length, true);
+    cd.setUint16(30, 0, true);
+    cd.setUint16(32, 0, true);
+    cd.setUint16(34, 0, true);
+    cd.setUint16(36, 0, true);
+    cd.setUint32(38, 0, true);
+    cd.setUint32(42, offset, true);
+    central.push(new Uint8Array(cd.buffer), name);
+
+    offset += 30 + name.length + data.length;
+  }
+
+  const cdSize = central.reduce((n, c) => n + c.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(4, 0, true);
+  end.setUint16(6, 0, true);
+  end.setUint16(8, files.length, true);
+  end.setUint16(10, files.length, true);
+  end.setUint32(12, cdSize, true);
+  end.setUint32(16, offset, true);
+  end.setUint16(20, 0, true);
+
+  return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: "application/zip" });
+}
+
+/* ============================================================
+   Web search (Wikipedia). No key, no server, no setup.
    ============================================================ */
 async function searchWikipedia(query) {
   const q = query.replace(/\s+/g, " ").trim().slice(0, 200);
@@ -818,6 +916,9 @@ const itemsOf = (kind) => state.items.filter((i) => i.kind === kind).sort((a, b)
 const activeOf = (kind) => state.items.find((i) => i.id === state.active[kind] && i.kind === kind) ?? itemsOf(kind)[0] ?? null;
 const currentItem = () => activeOf(kindOf(state.mode));
 const filesOf = (item) => (item ? state.files.filter((f) => f.ownerId === item.id) : []);
+const filesForMessage = (msgId) => state.files
+  .filter((f) => f.messageId === msgId)
+  .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
 function cleanupActive() {
   for (const kind of ["chat", "project"]) {
@@ -1072,7 +1173,7 @@ function renderMarkdown(text) {
 }
 
 /* ============================================================
-   Disclosures and sources
+   Disclosures, sources, and download card
    ============================================================ */
 const modelLabel = (id) => MODELS.find((m) => m.id === id)?.label ?? id;
 
@@ -1138,8 +1239,23 @@ function sourcesEl(reply) {
   return wrap;
 }
 
+function downloadCard(files, zipName) {
+  const single = files.length === 1;
+  const card = el("div", "dl-card");
+  const info = el("div", "dl-info");
+  info.append(
+    el("div", "dl-title", single ? files[0].name : zipName),
+    el("div", "dl-sub", single ? "Single file" : `${files.length} files in one .zip`),
+  );
+  const btn = el("button", "btn primary", single ? "↓ Download" : "↓ Download .zip");
+  btn.type = "button";
+  btn.onclick = () => saveFiles(files, zipName);
+  card.append(info, btn);
+  return card;
+}
+
 /* ============================================================
-   Notices & utilities
+   Notices & downloads
    ============================================================ */
 function setNotice(message, kind = "warn") {
   alertsEl.replaceChildren();
@@ -1161,8 +1277,8 @@ async function copyText(text, btn, idleLabel) {
   btn._reset = setTimeout(() => { btn.textContent = idleLabel; }, 1400);
 }
 
-function downloadFile(name, content) {
-  const url = URL.createObjectURL(new Blob([content], { type: "text/plain;charset=utf-8" }));
+function downloadBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
   const a = el("a");
   a.href = url;
   a.download = name;
@@ -1170,6 +1286,36 @@ function downloadFile(name, content) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function downloadFile(name, content) {
+  downloadBlob(new Blob([content], { type: "text/plain;charset=utf-8" }), name);
+}
+
+// Gives every file a distinct name so none overwrite each other in the zip.
+function uniqueFiles(files) {
+  const seen = new Map();
+  return files.map((f) => {
+    const n = seen.get(f.name) ?? 0;
+    seen.set(f.name, n + 1);
+    if (!n) return f;
+    const dot = f.name.lastIndexOf(".");
+    const name = dot > 0 ? `${f.name.slice(0, dot)}-${n + 1}${f.name.slice(dot)}` : `${f.name}-${n + 1}`;
+    return { ...f, name };
+  });
+}
+
+// One file downloads as itself. Several files download together as a .zip.
+function saveFiles(files, zipName) {
+  const list = uniqueFiles(files.map((f) => ({ name: f.name, content: f.content })));
+  if (!list.length) return;
+  if (list.length === 1) downloadFile(list[0].name, list[0].content);
+  else downloadBlob(makeZip(list), zipName);
+}
+
+function zipNameFor(item) {
+  const base = (item?.title || "project").replace(/[^\w.\-]+/g, "_").replace(/^_+|_+$/g, "") || "project";
+  return `${base}.zip`;
 }
 
 /* ============================================================
@@ -1313,13 +1459,13 @@ function promptNewProject() {
 function addFilesFromReply(item, reply) {
   const { answer } = splitThink(reply.content);
   const found = extractCodeFiles(answer);
-  for (const f of found.reverse()) {
-    state.files.unshift({
-      id: uid(), name: f.name, lang: f.lang, content: f.content,
-      ownerId: item.id, messageId: reply.id, createdAt: Date.now(),
-    });
-  }
-  state.files = state.files.slice(0, 500);
+  const now = Date.now();
+  const made = found.map((f, i) => ({
+    id: uid(), name: f.name, lang: f.lang, content: f.content,
+    ownerId: item.id, messageId: reply.id, order: i, createdAt: now,
+  }));
+  state.files = [...made, ...state.files].slice(0, 500);
+  return made;
 }
 
 function deleteFile(id) {
@@ -1527,6 +1673,10 @@ function createMessageEl(msg, { animate = false } = {}) {
     }
     bubble.append(md);
     if (msg.error) bubble.append(el("div", "error", `⚠ ${msg.error}`));
+    if (msg.artifactName) {
+      const files = filesForMessage(msg.id);
+      if (files.length) bubble.append(downloadCard(files, msg.artifactName));
+    }
     const sources = sourcesEl(msg);
     if (sources) bubble.append(sources);
     if (msg.stats) bubble.append(statsDisclosure(msg.stats));
@@ -1669,7 +1819,7 @@ function buildModelSelect() {
 function buildMessages(item, mode, sources = []) {
   const s = state.settings;
   const base = mode === "code" ? CODE_SYSTEM : s.systemPrompt.trim();
-  const parts = [base, mode === "code" ? SINGLE_FILE_RULE : "", s.reasonFirst ? REASON_RULE : ""];
+  const parts = [base, mode === "code" ? CODE_RULE : "", s.reasonFirst ? REASON_RULE : ""];
   if (sources.length) parts.push(SOURCE_RULE, `SOURCES:\n${sourcesBlock(sources)}`);
   const system = parts.filter(Boolean).join("\n\n");
   const messages = system ? [{ role: "system", content: system }] : [];
@@ -1726,7 +1876,6 @@ async function send() {
   persist(true);
 
   try {
-    // Search first, so the sources can go into the prompt.
     let sources = [];
     if (state.settings.search) {
       statusEl.textContent = "Searching Wikipedia…";
@@ -1808,9 +1957,13 @@ async function send() {
   }
 }
 
+// Saves code files from project replies and shows the download card. Nothing downloads automatically.
 function finalizeReply(item, reply, mode) {
   if (mode === "code" && !reply.error && reply.content && state.items.includes(item)) {
-    addFilesFromReply(item, reply);
+    const made = addFilesFromReply(item, reply);
+    if (made.length) {
+      reply.artifactName = zipNameFor(item);
+    }
   }
   lastRendered.delete(reply.id);
   const row = thread.querySelector(`.msg[data-id="${reply.id}"]`);
@@ -2006,14 +2159,8 @@ function exportData() {
     settings: state.settings,
     usage: state.usage,
   };
-  const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
-  const a = el("a");
-  a.href = url;
-  a.download = `quill-intelligence-backup-${new Date().toISOString().slice(0, 10)}.json`;
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }),
+    `quill-intelligence-backup-${new Date().toISOString().slice(0, 10)}.json`);
   const chats = state.items.filter((i) => i.kind === "chat").length;
   const projects = state.items.filter((i) => i.kind === "project").length;
   setNotice(`Exported ${chats} chat(s), ${projects} project(s), and ${state.files.length} file(s).`, "ok");
