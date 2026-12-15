@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>LocalChat · Private in-browser AI</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<style>
+  :root {
+    --bg: #f6f5f1;
+    --panel: #eeece6;
+    --text: #1d1c19;
+    --muted: #6e6a60;
+    --border: #dcd8ce;
+    --hover: #e4e0d6;
+    --user: #e4e0d6;
+    --accent: #2f6f5e;
+    --accent-ink: #ffffff;
+    --danger: #b3261e;
+    --warn: #8a5a00;
+    --ok: #2f6f5e;
+    --code-bg: #0d1117;
+    --focus: #2f6f5e;
+    color-scheme: light;
+  }
+  [data-theme="dark"] {
+    --bg: #161614;
+    --panel: #1d1d1a;
+    --text: #ecEAE2;
+    --muted: #9a968a;
+    --border: #33322d;
+    --hover: #26251f;
+    --user: #2a2924;
+    --accent: #7fc4a9;
+    --accent-ink: #0f1d18;
+    --danger: #ff8a80;
+    --warn: #e8b04a;
+    --ok: #7fc4a9;
+    --focus: #7fc4a9;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  .hidden { display: none !important; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, select, textarea, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  /* ---------- Layout ---------- */
+  .app { display: flex; height: 100vh; height: 100dvh; }
+  .sidebar {
+    width: 272px; flex-shrink: 0;
+    display: flex; flex-direction: column;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    padding: 12px 10px;
+    gap: 10px;
+  }
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .collapsed .sidebar { display: none; }
+  .scrim { display: none; }
+
+  .side-top { display: flex; gap: 6px; }
+  .chat-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+  .side-foot { display: flex; gap: 6px; border-top: 1px solid var(--border); padding-top: 10px; }
+  .side-foot .btn { flex: 1; text-align: center; }
+  .side-label { font-size: 12px; color: var(--muted); padding: 6px 8px 4px; }
+
+  .chat-item {
+    display: flex; align-items: center; gap: 2px;
+    border-radius: 8px; padding-right: 2px;
+  }
+  .chat-item.active { background: var(--hover); }
+  .chat-title {
+    flex: 1; min-width: 0; text-align: left;
+    background: none; border: 0; cursor: pointer;
+    padding: 8px 8px; font-size: 14px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .chat-item .tiny { opacity: 0; transition: opacity .15s; }
+  .chat-item:hover .tiny, .chat-item.active .tiny, .chat-item:focus-within .tiny { opacity: 1; }
+  @media (hover: none) { .chat-item .tiny { opacity: 1; } }
+
+  /* ---------- Buttons & inputs ---------- */
+  .btn {
+    padding: 8px 12px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--border); background: transparent; font-size: 14px;
+  }
+  .btn:hover { background: var(--hover); }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 600; }
+  .btn.primary:hover { filter: brightness(1.05); background: var(--accent); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .icon-btn {
+    width: 34px; height: 34px; border-radius: 8px; border: 0;
+    background: transparent; cursor: pointer; font-size: 16px; flex-shrink: 0;
+    display: inline-grid; place-items: center;
+  }
+  .icon-btn:hover { background: var(--hover); }
+  .icon-btn.tiny { width: 26px; height: 26px; font-size: 13px; }
+  .select {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 8px; font-size: 14px; max-width: 250px; cursor: pointer;
+  }
+  .select:disabled { opacity: .6; }
+
+  .topbar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 14px; border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .spacer { flex: 1; }
+  .status {
+    font-size: 12px; color: var(--muted);
+    padding: 3px 9px; border-radius: 999px; background: var(--hover);
+    white-space: nowrap;
+  }
+  .status.ok { color: var(--ok); }
+  .status.busy { color: var(--warn); }
+  .status.bad { color: var(--danger); }
+
+  /* ---------- Notices & load progress ---------- */
+  .notice {
+    margin: 10px 16px 0; padding: 10px 14px; border-radius: 10px;
+    font-size: 14px; cursor: pointer;
+  }
+  .notice.warn { background: color-mix(in srgb, var(--warn) 12%, transparent); border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent); }
+  .notice.error { background: color-mix(in srgb, var(--danger) 10%, transparent); border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent); }
+  .notice.ok { background: color-mix(in srgb, var(--ok) 10%, transparent); border: 1px solid color-mix(in srgb, var(--ok) 45%, transparent); }
+
+  .load-panel {
+    margin: 10px 16px 0; padding: 12px 14px;
+    border: 1px solid var(--border); border-radius: 12px; background: var(--panel);
+  }
+  .load-row { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; }
+  .bar { height: 6px; background: var(--hover); border-radius: 999px; overflow: hidden; margin: 8px 0; }
+  #loadBar { height: 100%; width: 0; background: var(--accent); transition: width .25s ease; }
+  .load-detail { font-size: 12px; color: var(--muted); word-break: break-word; }
+
+  /* ---------- Thread ---------- */
+  .chat-view { flex: 1; overflow-y: auto; scroll-behavior: smooth; }
+  .thread { max-width: 780px; margin: 0 auto; padding: 28px 18px 12px; }
+  .msg { display: flex; gap: 12px; margin: 22px 0; }
+  .msg.user { flex-direction: row-reverse; }
+  .avatar {
+    width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+    display: grid; place-items: center; font-size: 11px; font-weight: 700;
+    background: var(--accent); color: var(--accent-ink);
+  }
+  .msg.user .avatar { background: var(--hover); color: var(--muted); }
+  .bubble { min-width: 0; flex: 1; }
+  .msg.user .bubble {
+    flex: 0 1 auto; max-width: 85%;
+    background: var(--user); border-radius: 18px; padding: 9px 16px;
+  }
+  .msg.user .md { white-space: pre-wrap; word-break: break-word; }
+  .msg.assistant .bubble { padding-top: 3px; }
+
+  .md { word-break: break-word; }
+  .md > *:first-child { margin-top: 0; }
+  .md > *:last-child { margin-bottom: 0; }
+  .md p { margin: 0 0 .9em; }
+  .md h1, .md h2, .md h3, .md h4 { line-height: 1.3; margin: 1.2em 0 .5em; font-weight: 650; }
+  .md h1 { font-size: 1.35em; } .md h2 { font-size: 1.18em; } .md h3 { font-size: 1.05em; }
+  .md ul, .md ol { margin: .4em 0 .9em; padding-left: 1.4em; }
+  .md li { margin: .25em 0; }
+  .md a { color: var(--accent); }
+  .md strong { font-weight: 650; }
+  .md blockquote { margin: 1em 0; padding: 2px 14px; border-left: 3px solid var(--accent); color: var(--muted); }
+  .md hr { border: 0; border-top: 1px solid var(--border); margin: 1.2em 0; }
+  .md :not(pre) > code {
+    background: var(--hover); padding: 1px 6px; border-radius: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .88em;
+  }
+  .table-wrap { overflow-x: auto; margin: 1em 0; border-radius: 8px; border: 1px solid var(--border); }
+  .md table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  .md th, .md td { padding: 7px 11px; text-align: left; border-bottom: 1px solid var(--border); }
+  .md th { background: var(--hover); font-weight: 650; }
+  .md tr:last-child td { border-bottom: 0; }
+
+  .codeblock {
+    margin: 1em 0; border-radius: 10px; overflow: hidden;
+    border: 1px solid #2d333b; background: var(--code-bg);
+  }
+  .cb-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 8px 6px 14px; background: #161b22; color: #8b949e; font-size: 12px;
+  }
+  .cb-head .copy-btn {
+    background: transparent; border: 1px solid #30363d; color: #c9d1d9;
+    border-radius: 6px; padding: 2px 9px; font-size: 12px; cursor: pointer;
+  }
+  .cb-head .copy-btn:hover { background: #21262d; }
+  .codeblock pre { margin: 0; padding: 12px 14px; overflow-x: auto; }
+  .codeblock code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px; line-height: 1.55; background: none; padding: 0;
+  }
+
+  .error {
+    margin-top: 8px; padding: 8px 12px; border-radius: 8px; font-size: 14px;
+    color: var(--danger); border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
+  }
+
+  .stats { margin-top: 8px; font-size: 12px; color: var(--muted); }
+  .stats summary { cursor: pointer; list-style: none; display: inline-flex; gap: 6px; user-select: none; }
+  .stats summary::-webkit-details-marker { display: none; }
+  .stats summary::before { content: "▸"; transition: transform .15s; display: inline-block; }
+  .stats[open] summary::before { transform: rotate(90deg); }
+  .stats-body { margin-top: 4px; padding-left: 16px; font-variant-numeric: tabular-nums; }
+
+  .typing { display: inline-flex; gap: 4px; padding: 6px 0; }
+  .typing i {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--muted);
+    animation: blink 1.2s infinite ease-in-out;
+  }
+  .typing i:nth-child(2) { animation-delay: .2s; }
+  .typing i:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: .2; } 40% { opacity: 1; } }
+
+  .empty { text-align: center; margin-top: 12vh; }
+  .empty h1 { font-size: 26px; font-weight: 650; letter-spacing: -.01em; margin: 0 0 8px; }
+  .empty p { color: var(--muted); margin: 0 auto; max-width: 480px; font-size: 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 22px; }
+  .chip {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 999px;
+    padding: 7px 14px; font-size: 13px; cursor: pointer;
+  }
+  .chip:hover { background: var(--hover); }
+
+  /* ---------- Composer ---------- */
+  .composer-wrap { width: 100%; max-width: 780px; margin: 0 auto; padding: 6px 18px 12px; }
+  .composer {
+    display: flex; align-items: flex-end; gap: 8px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 22px; padding: 8px 8px 8px 16px;
+  }
+  .composer:focus-within { border-color: var(--focus); }
+  #input {
+    flex: 1; min-width: 0; resize: none; border: 0; outline: none;
+    background: transparent; padding: 7px 0; max-height: 200px; line-height: 1.5;
+  }
+  #input::placeholder { color: var(--muted); }
+  .send-btn {
+    width: 34px; height: 34px; border-radius: 50%; border: 0; flex-shrink: 0;
+    background: var(--accent); color: var(--accent-ink); font-size: 16px; font-weight: 700;
+    cursor: pointer; display: grid; place-items: center;
+  }
+  .send-btn:disabled { opacity: .35; cursor: not-allowed; }
+  .send-btn.stop { background: var(--text); color: var(--bg); font-size: 12px; }
+  .fine { font-size: 11px; color: var(--muted); text-align: center; margin-top: 8px; }
+
+  /* ---------- Modal ---------- */
+  .modal {
+    position: fixed; inset: 0; z-index: 50;
+    background: rgba(0, 0, 0, .45);
+    display: grid; place-items: center; padding: 16px;
+  }
+  .modal-card {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 14px;
+    padding: 22px; width: min(520px, 100%); display: flex; flex-direction: column; gap: 16px;
+  }
+  .modal-card h2 { margin: 0; font-size: 18px; }
+  .field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+  .field textarea, .field input[type="number"] {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 10px; width: 100%;
+  }
+  .field textarea { resize: vertical; min-height: 110px; }
+  .field-row { display: flex; justify-content: space-between; align-items: center; }
+  .field-hint { font-size: 12px; color: var(--muted); }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 800px) {
+    .sidebar {
+      position: fixed; inset: 0 auto 0 0; z-index: 40;
+      width: min(84vw, 300px); transform: translateX(-102%);
+      transition: transform .22s ease; box-shadow: 0 0 40px rgba(0,0,0,.25);
+      padding-top: calc(12px + env(safe-area-inset-top, 0px));
+    }
+    .collapsed .sidebar { display: flex; }
+    .drawer-open .sidebar { transform: none; }
+    .drawer-open .scrim { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(0,0,0,.35); }
+    .msg.user .bubble { max-width: 92%; }
+    .topbar { padding: 8px 10px; }
+    .select { max-width: 170px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar" aria-label="Chat history">
+    <div class="side-top">
+      <button id="newChatBtn" class="btn primary" style="flex:1">+ New chat</button>
+      <button id="collapseBtn" class="icon-btn" title="Hide sidebar" aria-label="Hide sidebar">‹</button>
+    </div>
+    <div class="side-label">Conversations</div>
+    <div class="chat-list" id="chatList"></div>
+    <div class="side-foot">
+      <button id="exportBtn" class="btn" title="Download all chats as JSON">Export</button>
+      <label class="btn" title="Import a LocalChat JSON backup">
+        Import
+        <input type="file" id="importInput" accept="application/json,.json" hidden />
+      </label>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <main class="main">
+    <header class="topbar">
+      <button id="menuBtn" class="icon-btn" title="Toggle sidebar" aria-label="Toggle sidebar">☰</button>
+      <select id="modelSelect" class="select" aria-label="Model"></select>
+      <span id="engineStatus" class="status">Not loaded</span>
+      <div class="spacer"></div>
+      <button id="themeBtn" class="icon-btn" title="Toggle light / dark" aria-label="Toggle theme">◐</button>
+      <button id="settingsBtn" class="icon-btn" title="Settings" aria-label="Settings">⚙</button>
+    </header>
+
+    <div id="alerts" role="status" aria-live="polite"></div>
+
+    <div id="loadPanel" class="load-panel hidden" aria-live="polite">
+      <div class="load-row"><span id="loadPhase">Initializing</span><span id="loadPct">0%</span></div>
+      <div class="bar"><div id="loadBar"></div></div>
+      <div class="load-detail" id="loadDetail"></div>
+    </div>
+
+    <section class="chat-view" id="chatView">
+      <div class="thread" id="thread"></div>
+    </section>
+
+    <footer class="composer-wrap">
+      <div class="composer">
+        <textarea id="input" rows="1" placeholder="Message your local model…" aria-label="Message"></textarea>
+        <button id="sendBtn" class="send-btn" title="Send (Enter)" aria-label="Send">↑</button>
+      </div>
+      <div class="fine">Inference runs on your device. Your chats never leave this browser unless you export them.</div>
+    </footer>
+  </main>
+</div>
+
+<div class="modal hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="modal-card">
+    <h2 id="settingsTitle">Settings</h2>
+    <label class="field">
+      <span>System prompt</span>
+      <textarea id="sysPrompt" rows="5" placeholder="Instructions the model follows in every reply"></textarea>
+    </label>
+    <label class="field">
+      <span class="field-row"><span>Temperature</span><span id="tempVal" class="field-hint"></span></span>
+      <input type="range" id="temperature" min="0" max="2" step="0.05" />
+      <span class="field-hint">Lower is more deterministic. Higher is more varied.</span>
+    </label>
+    <label class="field">
+      <span>Max tokens per reply</span>
+      <input type="number" id="maxTokens" min="64" max="4096" step="64" />
+    </label>
+    <div class="modal-actions">
+      <button id="settingsCancel" class="btn">Cancel</button>
+      <button id="settingsSave" class="btn primary">Save</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { CreateMLCEngine, prebuiltAppConfig } from "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm";
+import { marked } from "https://cdn.jsdelivr.net/npm/marked@12.0.2/+esm";
+import DOMPurify from "https://cdn.jsdelivr.net/npm/dompurify@3.1.6/+esm";
+
+/* ============================================================
+   Constants & helpers
+   ============================================================ */
+const STORE_KEY = "localchat.v1";
+const MODELS = [
+  { id: "Llama-3.2-1B-Instruct-q4f16_1-MLC", label: "Llama 3.2 · 1B Instruct" },
+  { id: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC", label: "Qwen 2.5 · 1.5B Instruct" },
+  { id: "Phi-3.5-mini-instruct-q4f16_1-MLC", label: "Phi 3.5 mini · Instruct" },
+  { id: "SmolLM2-1.7B-Instruct-q4f16_1-MLC", label: "SmolLM2 · 1.7B Instruct" },
+];
+const MAX_HISTORY_MESSAGES = 24; // keeps prompts inside the small models' context windows
+
+const $ = (sel) => document.querySelector(sel);
+const el = (tag, cls, text) => {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text != null) node.textContent = text;
+  return node;
+};
+const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`);
+const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+const isMobile = () => matchMedia("(max-width: 800px)").matches;
+const isValidMessage = (m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string";
+const isValidChat = (c) => c && typeof c.id === "string" && typeof c.title === "string" && Array.isArray(c.messages);
+
+/* ============================================================
+   DOM references
+   ============================================================ */
+const app = $("#app");
+const chatList = $("#chatList");
+const newChatBtn = $("#newChatBtn");
+const collapseBtn = $("#collapseBtn");
+const menuBtn = $("#menuBtn");
+const scrim = $("#scrim");
+const exportBtn = $("#exportBtn");
+const importInput = $("#importInput");
+const modelSelect = $("#modelSelect");
+const statusEl = $("#engineStatus");
+const themeBtn = $("#themeBtn");
+const settingsBtn = $("#settingsBtn");
+const alertsEl = $("#alerts");
+const loadPanel = $("#loadPanel");
+const loadPhase = $("#loadPhase");
+const loadPct = $("#loadPct");
+const loadBar = $("#loadBar");
+const loadDetail = $("#loadDetail");
+const chatView = $("#chatView");
+const thread = $("#thread");
+const input = $("#input");
+const sendBtn = $("#sendBtn");
+const settingsModal = $("#settingsModal");
+const sysPrompt = $("#sysPrompt");
+const temperature = $("#temperature");
+const tempVal = $("#tempVal");
+const maxTokens = $("#maxTokens");
+const settingsSave = $("#settingsSave");
+const settingsCancel = $("#settingsCancel");
+
+/* ============================================================
+   State & persistence (localStorage, clean JSON)
+   ============================================================ */
+const DEFAULT_SETTINGS = {
+  model: MODELS[0].id,
+  systemPrompt: "You are a helpful, precise assistant. Use Markdown when it helps.",
+  temperature: 0.7,
+  maxTokens: 1024,
+  theme: matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark",
+  sidebarCollapsed: false,
+};
+
+function loadState() {
+  const fallback = { chats: [], activeId: null, settings: { ...DEFAULT_SETTINGS } };
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+    if (!raw || typeof raw !== "object") return fallback;
+    return {
+      chats: Array.isArray(raw.chats) ? raw.chats.filter(isValidChat) : [],
+      activeId: typeof raw.activeId === "string" ? raw.activeId : null,
+      settings: { ...DEFAULT_SETTINGS, ...(raw.settings && typeof raw.settings === "object" ? raw.settings : {}) },
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+let state = loadState();
+let saveTimer = null;
+
+function persist(now = false) {
+  clearTimeout(saveTimer);
+  const write = () => {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    } catch {
+      setNotice("Couldn't save to browser storage (it may be full). Export a backup, then delete some chats.", "error");
+    }
+  };
+  if (now) write();
+  else saveTimer = setTimeout(write, 300);
+}
+
+/* ============================================================
+   Runtime state
+   ============================================================ */
+let engine = null;
+let loadedModel = null;
+let loading = false;
+let busy = false;
+let stopRequested = false;
+let inFlight = null;          // assistant message currently streaming
+let webgpuOK = false;
+let sticky = true;            // auto-scroll while the user is at the bottom
+let renderQueued = false;
+
+/* ============================================================
+   WebGPU capability check
+   ============================================================ */
+async function checkWebGPU() {
+  if (!window.isSecureContext) {
+    return { ok: false, reason: "This page must be served over HTTPS or from localhost for WebGPU to work." };
+  }
+  if (!("gpu" in navigator)) {
+    return { ok: false, reason: "WebGPU is not available in this browser. Use a recent desktop Chrome or Edge, or enable WebGPU in your browser's settings." };
+  }
+  try {
+    const adapter = await navigator.gpu.requestAdapter();
+    if (!adapter) {
+      return { ok: false, reason: "WebGPU is present but no usable GPU was found. Update your graphics driver or try another browser." };
+    }
+    if (!adapter.features.has("shader-f16")) {
+      return { ok: false, reason: "Your GPU lacks the shader-f16 feature that these quantized models need. Try a desktop Chrome or Edge." };
+    }
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, reason: `WebGPU initialization failed: ${err.message || err}` };
+  }
+}
+
+/* ============================================================
+   Markdown rendering (marked -> DOMPurify -> syntax highlight)
+   ============================================================ */
+function renderMarkdown(text) {
+  const dirty = marked.parse(text, { gfm: true, breaks: true });
+  const clean = DOMPurify.sanitize(dirty);
+  const tpl = document.createElement("template");
+  tpl.innerHTML = clean;
+  const root = tpl.content;
+
+  root.querySelectorAll("pre > code").forEach((code) => {
+    const pre = code.parentElement;
+    const langClass = [...code.classList].find((c) => c.startsWith("language-"));
+    const lang = langClass ? langClass.slice("language-".length).toLowerCase() : "";
+    const raw = code.textContent;
+    let html;
+    try {
+      html = lang && window.hljs && hljs.getLanguage(lang)
+        ? hljs.highlight(raw, { language: lang, ignoreIllegals: true }).value
+        : escapeHtml(raw);
+    } catch {
+      html = escapeHtml(raw);
+    }
+    code.innerHTML = html;
+    code.classList.add("hljs");
+
+    const wrap = el("div", "codeblock");
+    const head = el("div", "cb-head");
+    head.append(el("span", "", lang || "text"));
+    const copy = el("button", "copy-btn", "Copy Code");
+    copy.type = "button";
+    head.append(copy);
+    wrap.append(head);
+    pre.replaceWith(wrap);
+    wrap.append(pre);
+  });
+
+  root.querySelectorAll("table").forEach((table) => {
+    const box = el("div", "table-wrap");
+    table.replaceWith(box);
+    box.append(table);
+  });
+
+  root.querySelectorAll("a").forEach((a) => {
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+  });
+
+  return tpl.innerHTML;
+}
+
+/* ============================================================
+   Notices
+   ============================================================ */
+function setNotice(message, kind = "warn") {
+  alertsEl.replaceChildren();
+  if (!message) return;
+  const n = el("div", `notice ${kind}`, message);
+  n.title = "Click to dismiss";
+  n.onclick = () => n.remove();
+  alertsEl.append(n);
+}
+
+/* ============================================================
+   Model loading (WebLLM handles download + Cache API caching)
+   ============================================================ */
+function onLoadProgress(report) {
+  const text = report.text || "";
+  const pct = Math.round((report.progress || 0) * 100);
+  let phase = "Initializing";
+  if (/shader|pipeline|compil/i.test(text)) phase = "Compiling shaders";
+  else if (/from cache/i.test(text)) phase = "Loading cached weights";
+  else if (/fetch|param/i.test(text)) phase = "Downloading weights";
+
+  const mb = text.match(/([\d.]+)\s*(MB|GB)\s*(fetched|loaded)/i);
+  loadPhase.textContent = phase;
+  loadPct.textContent = `${pct}%`;
+  loadBar.style.width = `${pct}%`;
+  loadDetail.textContent = mb ? `${mb[1]} ${mb[2]} ${mb[3]} · ${phase === "Compiling shaders" ? "building GPU kernels" : "weights are cached for future visits"}` : text;
+}
+
+function setLoading(value) {
+  loading = value;
+  loadPanel.classList.toggle("hidden", !value);
+  if (value) {
+    loadPhase.textContent = "Initializing";
+    loadPct.textContent = "0%";
+    loadBar.style.width = "0%";
+    loadDetail.textContent = "";
+  }
+  updateStatus();
+  updateSendButton();
+}
+
+async function ensureModel() {
+  const modelId = state.settings.model;
+  if (engine && loadedModel === modelId) return;
+
+  setLoading(true);
+  try {
+    if (!engine) {
+      engine = await CreateMLCEngine(modelId, { initProgressCallback: onLoadProgress });
+    } else {
+      engine.setInitProgressCallback(onLoadProgress);
+      await engine.reload(modelId);
+    }
+    loadedModel = modelId;
+  } catch (err) {
+    engine = null;
+    loadedModel = null;
+    throw new Error(`Model failed to load: ${err.message || err}`);
+  } finally {
+    setLoading(false);
+  }
+}
+
+/* ============================================================
+   Chats
+   ============================================================ */
+function createChat(activate = true) {
+  const chat = { id: uid(), title: "New chat", messages: [], createdAt: Date.now(), updatedAt: Date.now() };
+  state.chats.unshift(chat);
+  if (activate) state.activeId = chat.id;
+  persist(true);
+  return chat;
+}
+
+const activeChat = () => state.chats.find((c) => c.id === state.activeId) ?? state.chats[0];
+
+function selectChat(id) {
+  if (state.activeId === id) return closeDrawer();
+  state.activeId = id;
+  persist(true);
+  renderAll();
+  closeDrawer();
+}
+
+function renameChat(id) {
+  const chat = state.chats.find((c) => c.id === id);
+  if (!chat) return;
+  const name = prompt("Rename chat", chat.title);
+  if (name && name.trim()) {
+    chat.title = name.trim().slice(0, 120);
+    persist(true);
+    renderSidebar();
+  }
+}
+
+function deleteChat(id) {
+  const chat = state.chats.find((c) => c.id === id);
+  if (!chat) return;
+  if (!confirm(`Delete "${chat.title}"? This can't be undone.`)) return;
+  if (busy && id === state.activeId) stopGeneration();
+  state.chats = state.chats.filter((c) => c.id !== id);
+  if (!state.chats.length) createChat(false);
+  if (state.activeId === id || !state.chats.some((c) => c.id === state.activeId)) {
+    state.activeId = state.chats[0].id;
+  }
+  persist(true);
+  renderAll();
+}
+
+/* ============================================================
+   Rendering
+   ============================================================ */
+function renderAll() {
+  renderSidebar();
+  renderThread();
+  updateStatus();
+}
+
+function renderSidebar() {
+  chatList.replaceChildren();
+  const sorted = [...state.chats].sort((a, b) => b.updatedAt - a.updatedAt);
+  for (const chat of sorted) {
+    const row = el("div", "chat-item" + (chat.id === state.activeId ? " active" : ""));
+    const title = el("button", "chat-title", chat.title);
+    title.type = "button";
+    title.title = chat.title;
+    title.onclick = () => selectChat(chat.id);
+
+    const rename = el("button", "icon-btn tiny", "✎");
+    rename.type = "button";
+    rename.title = "Rename chat";
+    rename.setAttribute("aria-label", "Rename chat");
+    rename.onclick = (e) => { e.stopPropagation(); renameChat(chat.id); };
+
+    const del = el("button", "icon-btn tiny", "✕");
+    del.type = "button";
+    del.title = "Delete chat";
+    del.setAttribute("aria-label", "Delete chat");
+    del.onclick = (e) => { e.stopPropagation(); deleteChat(chat.id); };
+
+    row.append(title, rename, del);
+    chatList.append(row);
+  }
+}
+
+function emptyState() {
+  const wrap = el("div", "empty");
+  wrap.append(el("h1", "", "What would you like to work on?"));
+  wrap.append(el("p", "", "Everything runs on this device. The first message downloads the model once; it's cached for future visits."));
+  const chips = el("div", "chips");
+  for (const suggestion of [
+    "Explain WebGPU in simple terms",
+    "Write a Python function that parses a CSV",
+    "Make a 3-day study plan for calculus",
+  ]) {
+    const chip = el("button", "chip", suggestion);
+    chip.type = "button";
+    chip.onclick = () => {
+      input.value = suggestion;
+      autosize();
+      updateSendButton();
+      input.focus();
+    };
+    chips.append(chip);
+  }
+  wrap.append(chips);
+  return wrap;
+}
+
+function statsEl(stats) {
+  const details = el("details", "stats");
+  const summary = el("summary", "", `⚡ ${stats.tps.toFixed(1)} tok/s · ${(stats.totalMs / 1000).toFixed(1)} s`);
+  const body = el("div", "stats-body");
+  const ttft = stats.ttftMs != null ? `${Math.round(stats.ttftMs)} ms` : "—";
+  body.textContent =
+    `Tokens: ${stats.tokens} · Time to first token: ${ttft} · Total: ${(stats.totalMs / 1000).toFixed(2)} s · ` +
+    `Model: ${stats.model}${stats.stopped ? " · stopped early" : ""}`;
+  details.append(summary, body);
+  return details;
+}
+
+function createMessageEl(msg) {
+  const row = el("div", `msg ${msg.role}`);
+  row.append(el("div", "avatar", msg.role === "user" ? "You" : "AI"));
+
+  const bubble = el("div", "bubble");
+  const md = el("div", "md");
+  if (msg.role === "user") {
+    md.textContent = msg.content;
+  } else if (!msg.content && msg === inFlight && !msg.error) {
+    const typing = el("div", "typing");
+    typing.append(el("i"), el("i"), el("i"));
+    md.append(typing);
+  } else {
+    md.innerHTML = renderMarkdown(msg.content || "");
+  }
+  bubble.append(md);
+
+  if (msg.error) bubble.append(el("div", "error", `⚠ ${msg.error}`));
+  if (msg.role === "assistant" && msg.stats) bubble.append(statsEl(msg.stats));
+  row.append(bubble);
+  return row;
+}
+
+function renderThread() {
+  const chat = activeChat();
+  thread.replaceChildren();
+  if (!chat || !chat.messages.length) {
+    thread.append(emptyState());
+    return;
+  }
+  for (const msg of chat.messages) thread.append(createMessageEl(msg));
+  scrollIfSticky(true);
+}
+
+function queueStreamRender(md, msg) {
+  if (renderQueued) return;
+  renderQueued = true;
+  requestAnimationFrame(() => {
+    renderQueued = false;
+    md.innerHTML = renderMarkdown(msg.content);
+    scrollIfSticky();
+  });
+}
+
+function scrollIfSticky(force = false) {
+  if (force || sticky) chatView.scrollTop = chatView.scrollHeight;
+}
+
+function updateStatus() {
+  let text;
+  let cls = "";
+  if (!webgpuOK) { text = "WebGPU unavailable"; cls = "bad"; }
+  else if (loading) { text = "Loading model…"; cls = "busy"; }
+  else if (engine && loadedModel === state.settings.model) { text = "Loaded · runs offline"; cls = "ok"; }
+  else { text = "Not loaded · downloads on first message"; }
+  statusEl.textContent = text;
+  statusEl.className = `status ${cls}`.trim();
+  modelSelect.disabled = busy || loading;
+}
+
+function updateSendButton() {
+  if (busy) {
+    sendBtn.textContent = "■";
+    sendBtn.title = "Stop generating";
+    sendBtn.setAttribute("aria-label", "Stop generating");
+    sendBtn.classList.add("stop");
+    sendBtn.disabled = loading; // can't interrupt while weights are still loading
+  } else {
+    sendBtn.textContent = "↑";
+    sendBtn.title = "Send (Enter)";
+    sendBtn.setAttribute("aria-label", "Send");
+    sendBtn.classList.remove("stop");
+    sendBtn.disabled = !webgpuOK || !input.value.trim();
+  }
+}
+
+function autosize() {
+  input.style.height = "auto";
+  input.style.height = `${Math.min(input.scrollHeight, 200)}px`;
+}
+
+function buildModelSelect() {
+  const available = prebuiltAppConfig?.model_list
+    ? MODELS.filter((m) => prebuiltAppConfig.model_list.some((p) => p.model_id === m.id))
+    : MODELS;
+  const list = available.length ? available : MODELS;
+  if (!list.some((m) => m.id === state.settings.model)) state.settings.model = list[0].id;
+  modelSelect.replaceChildren();
+  for (const m of list) {
+    const opt = el("option", "", m.label);
+    opt.value = m.id;
+    modelSelect.append(opt);
+  }
+  modelSelect.value = state.settings.model;
+}
+
+/* ============================================================
+   Generation
+   ============================================================ */
+function buildMessages(chat) {
+  const messages = [];
+  const system = state.settings.systemPrompt.trim();
+  if (system) messages.push({ role: "system", content: system });
+  const history = chat.messages.filter((m) => !m.error && m.content && isValidMessage(m));
+  for (const m of history.slice(-MAX_HISTORY_MESSAGES)) {
+    messages.push({ role: m.role, content: m.content });
+  }
+  return messages;
+}
+
+async function send() {
+  const text = input.value.trim();
+  if (!text || busy || !webgpuOK) return;
+
+  const chat = activeChat();
+  input.value = "";
+  autosize();
+
+  chat.messages.push({ role: "user", content: text });
+  if (chat.title === "New chat") {
+    const clean = text.replace(/\s+/g, " ");
+    chat.title = clean.slice(0, 48) + (clean.length > 48 ? "…" : "");
+  }
+  const reply = { role: "assistant", content: "" };
+  chat.messages.push(reply);
+  chat.updatedAt = Date.now();
+
+  busy = true;
+  inFlight = reply;
+  stopRequested = false;
+  sticky = true;
+  updateSendButton();
+  updateStatus();
+  persist(true);
+  renderSidebar();
+  renderThread();
+
+  const md = thread.lastElementChild?.querySelector(".md");
+
+  try {
+    await ensureModel();
+    const modelId = state.settings.model;
+    const s = state.settings;
+    const messages = buildMessages(chat);
+
+    const t0 = performance.now();
+    let firstTokenAt = null;
+    let deltas = 0;
+    let usage = null;
+
+    const stream = await engine.chat.completions.create({
+      messages,
+      stream: true,
+      stream_options: { include_usage: true },
+      temperature: s.temperature,
+      max_tokens: s.maxTokens,
+    });
+
+    for await (const chunk of stream) {
+      if (chunk.usage) usage = chunk.usage;
+      const piece = chunk.choices?.[0]?.delta?.content;
+      if (piece) {
+        if (firstTokenAt === null) firstTokenAt = performance.now();
+        deltas += 1;
+        reply.content += piece;
+        if (md) queueStreamRender(md, reply);
+      }
+    }
+
+    const totalMs = performance.now() - t0;
+    const genMs = firstTokenAt !== null ? performance.now() - firstTokenAt : totalMs;
+    const tokens = usage?.completion_tokens ?? deltas;
+    reply.stats = {
+      tokens,
+      totalMs,
+      ttftMs: firstTokenAt !== null ? firstTokenAt - t0 : null,
+      tps: tokens / Math.max(genMs / 1000, 0.001),
+      model: modelId,
+      stopped: stopRequested,
+    };
+  } catch (err) {
+    reply.error = err?.message || String(err);
+  } finally {
+    busy = false;
+    inFlight = null;
+    chat.updatedAt = Date.now();
+    persist(true);
+    updateSendButton();
+    updateStatus();
+    renderSidebar();
+    renderThread();
+  }
+}
+
+function stopGeneration() {
+  if (!busy || !engine) return;
+  stopRequested = true;
+  try { engine.interruptGenerate(); } catch { /* engine not generating */ }
+}
+
+/* ============================================================
+   Settings
+   ============================================================ */
+function openSettings() {
+  const s = state.settings;
+  sysPrompt.value = s.systemPrompt;
+  temperature.value = s.temperature;
+  tempVal.textContent = Number(s.temperature).toFixed(2);
+  maxTokens.value = s.maxTokens;
+  settingsModal.classList.remove("hidden");
+  sysPrompt.focus();
+}
+
+function closeSettings() {
+  settingsModal.classList.add("hidden");
+  settingsBtn.focus();
+}
+
+function saveSettings() {
+  const s = state.settings;
+  s.systemPrompt = sysPrompt.value;
+  s.temperature = clamp(Number(temperature.value), 0, 2);
+  s.maxTokens = clamp(Math.round(Number(maxTokens.value)) || 1024, 64, 4096);
+  persist(true);
+  closeSettings();
+}
+
+function applyTheme() {
+  document.documentElement.dataset.theme = state.settings.theme;
+}
+
+function applySidebar() {
+  app.classList.toggle("collapsed", !!state.settings.sidebarCollapsed);
+}
+
+function toggleSidebar() {
+  if (isMobile()) {
+    app.classList.toggle("drawer-open");
+  } else {
+    state.settings.sidebarCollapsed = !state.settings.sidebarCollapsed;
+    applySidebar();
+    persist(true);
+  }
+}
+
+function closeDrawer() {
+  app.classList.remove("drawer-open");
+}
+
+/* ============================================================
+   Export / Import
+   ============================================================ */
+function exportChats() {
+  const payload = {
+    app: "localchat",
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    chats: state.chats,
+    settings: state.settings,
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = el("a");
+  a.href = url;
+  a.download = `localchat-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setNotice(`Exported ${state.chats.length} chat(s).`, "ok");
+}
+
+async function importChats() {
+  const file = importInput.files?.[0];
+  importInput.value = "";
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    const incoming = Array.isArray(data?.chats)
+      ? data.chats.filter(isValidChat).map((c) => ({
+          ...c,
+          messages: c.messages.filter(isValidMessage),
+        }))
+      : [];
+    if (!incoming.length) throw new Error("no chats were found in this file");
+
+    const byId = new Map(state.chats.map((c) => [c.id, c]));
+    for (const chat of incoming) byId.set(chat.id, chat); // same-ID chats are replaced by the backup
+    state.chats = [...byId.values()].sort((a, b) => b.updatedAt - a.updatedAt);
+    if (!state.chats.some((c) => c.id === state.activeId)) state.activeId = state.chats[0].id;
+    persist(true);
+    renderAll();
+    setNotice(`Imported ${incoming.length} chat(s).`, "ok");
+  } catch (err) {
+    setNotice(`Import failed: ${err.message}`, "error");
+  }
+}
+
+/* ============================================================
+   Events
+   ============================================================ */
+function bindEvents() {
+  newChatBtn.onclick = () => {
+    createChat(true);
+    renderAll();
+    closeDrawer();
+    input.focus();
+  };
+  menuBtn.onclick = toggleSidebar;
+  collapseBtn.onclick = toggleSidebar;
+  scrim.onclick = closeDrawer;
+
+  exportBtn.onclick = exportChats;
+  importInput.onchange = importChats;
+
+  themeBtn.onclick = () => {
+    state.settings.theme = state.settings.theme === "dark" ? "light" : "dark";
+    applyTheme();
+    persist(true);
+  };
+
+  settingsBtn.onclick = openSettings;
+  settingsCancel.onclick = closeSettings;
+  settingsSave.onclick = saveSettings;
+  temperature.oninput = () => { tempVal.textContent = Number(temperature.value).toFixed(2); };
+  settingsModal.addEventListener("click", (e) => { if (e.target === settingsModal) closeSettings(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (!settingsModal.classList.contains("hidden")) closeSettings();
+      else closeDrawer();
+    }
+  });
+
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      if (!busy) send();
+    }
+  });
+  input.addEventListener("input", () => { autosize(); updateSendButton(); });
+  sendBtn.onclick = () => (busy ? stopGeneration() : send());
+
+  modelSelect.onchange = () => {
+    state.settings.model = modelSelect.value;
+    persist(true);
+    updateStatus();
+  };
+
+  thread.addEventListener("click", async (e) => {
+    const btn = e.target.closest(".copy-btn");
+    if (!btn) return;
+    const code = btn.closest(".codeblock")?.querySelector("code")?.textContent ?? "";
+    try {
+      await navigator.clipboard.writeText(code);
+      btn.textContent = "Copied";
+    } catch {
+      btn.textContent = "Copy failed";
+    }
+    setTimeout(() => { btn.textContent = "Copy Code"; }, 1500);
+  });
+
+  chatView.addEventListener("scroll", () => {
+    sticky = chatView.scrollHeight - chatView.scrollTop - chatView.clientHeight < 80;
+  });
+}
+
+/* ============================================================
+   Boot
+   ============================================================ */
+async function init() {
+  if (!state.chats.length) createChat(false);
+  if (!state.chats.some((c) => c.id === state.activeId)) state.activeId = state.chats[0].id;
+
+  applyTheme();
+  applySidebar();
+  buildModelSelect();
+  bindEvents();
+  renderAll();
+  autosize();
+
+  // Ask the browser to keep cached weights under storage pressure.
+  navigator.storage?.persist?.().catch(() => {});
+
+  const gpu = await checkWebGPU();
+  webgpuOK = gpu.ok;
+  if (!gpu.ok) {
+    setNotice(`${gpu.reason} Chat is disabled on this device.`, "error");
+    input.placeholder = "WebGPU is required to run the model on this device.";
+  }
+  updateStatus();
+  updateSendButton();
+}
+
+init();
+</script>
+</body>
+</html>
