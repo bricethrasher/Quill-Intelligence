@@ -182,6 +182,7 @@
   }
   .avatar svg { width: 15px; height: 15px; }
   .msg.user .avatar { background: var(--hover); color: var(--muted); }
+  .msg.waiting .quill-avatar { animation: quillPulse 1.3s ease-in-out infinite; }
   .bubble { min-width: 0; flex: 1; }
   .msg.user .bubble { flex: 0 1 auto; max-width: 85%; background: var(--user); border-radius: 18px; padding: 9px 16px; }
   .msg.user .md { white-space: pre-wrap; word-break: break-word; }
@@ -202,7 +203,8 @@
     background: var(--hover); padding: 1px 6px; border-radius: 6px;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .88em;
   }
-  .md.streaming > :last-child::after {
+  /* Caret only while text is actually streaming */
+  .md.caret > :last-child::after {
     content: "▍"; margin-left: 2px; color: var(--muted); animation: caret 1s steps(1) infinite;
   }
   .table-wrap { overflow-x: auto; margin: 1em 0; border-radius: 8px; border: 1px solid var(--border); }
@@ -211,9 +213,10 @@
   .md th { background: var(--hover); font-weight: 650; }
   .md tr:last-child td { border-bottom: 0; }
 
+  /* No entrance animation on code blocks: they re-render as tokens stream in, and animating them caused the flashing. */
   .codeblock {
     margin: 1em 0; border-radius: 10px; overflow: hidden;
-    border: 1px solid #2d333b; background: var(--code-bg); animation: fadeIn .3s var(--ease-out);
+    border: 1px solid #2d333b; background: var(--code-bg);
   }
   .cb-head {
     display: flex; justify-content: space-between; align-items: center; gap: 8px;
@@ -251,6 +254,16 @@
   .disclosure.thinking .disc-label { animation: pulse 1.4s ease-in-out infinite; }
   .disclosure.stats { font-size: 12px; color: var(--muted); }
   .disclosure.stats .disc-body { font-variant-numeric: tabular-nums; }
+
+  /* Sources under a reply */
+  .sources {
+    margin-top: 12px; padding-top: 9px; border-top: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 3px; font-size: 12.5px;
+  }
+  .src-label { color: var(--muted); font-weight: 600; }
+  .src-link { color: var(--accent); text-decoration: none; overflow-wrap: anywhere; }
+  .src-link:hover { text-decoration: underline; }
+  .src-note { color: var(--muted); line-height: 1.5; }
 
   .error {
     margin-top: 8px; padding: 8px 12px; border-radius: 8px; font-size: 14px; white-space: pre-wrap;
@@ -392,7 +405,7 @@
     }
     .drawer-open .scrim { opacity: 1; pointer-events: auto; }
     .msg.user .bubble { max-width: 92%; }
-    .model-pick { max-width: 150px; }
+    .model-pick { max-width: 130px; }
     .topbar-brand .brand-name-long { display: none; }
     .project-bar-title { max-width: 40%; }
     .meter-text { display: none; }
@@ -407,6 +420,10 @@
   @keyframes blink { 0%, 80%, 100% { opacity: .2; } 40% { opacity: 1; } }
   @keyframes caret { 50% { opacity: 0; } }
   @keyframes pulse { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+  @keyframes quillPulse {
+    0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }
+    50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent) 0%, transparent); }
+  }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
@@ -489,6 +506,7 @@
           <select id="modelSelect" class="model-pick" aria-label="Model"></select>
           <span id="engineStatus" class="status">Not loaded</span>
           <div class="spacer"></div>
+          <button id="searchBtn" class="chip-toggle" aria-pressed="true" title="Look up Wikipedia before answering and cite the sources">Search</button>
           <button id="meterBtn" class="meter" aria-label="Token usage">
             <span class="meter-track"><span id="meterFill"></span></span>
             <span id="meterText" class="meter-text">0 / 4k</span>
@@ -496,7 +514,7 @@
           <button id="sendBtn" class="send-btn" title="Send (Enter)" aria-label="Send">↑</button>
         </div>
       </div>
-      <div class="fine">Runs on your device. Chats and projects stay in this browser unless you export them.</div>
+      <div class="fine">Runs on your device. Search uses Wikipedia when it's on. Chats and projects stay in this browser unless you export them.</div>
     </footer>
   </main>
 </div>
@@ -581,8 +599,8 @@ const CODER = /coder/i;
 const APP_NAME = "Quill Intelligence";
 const STORE_KEY = "quill.v2";
 const LEGACY_KEY = "localchat.v1";
-const MAX_CAP = 4096;          // hard ceiling for any reply
-const DEFAULT_CONTEXT = 4096;  // used when WebLLM doesn't publish a model's window
+const MAX_CAP = 4096;
+const DEFAULT_CONTEXT = 4096;
 const DEFAULT_TITLES = ["New chat", "Untitled project"];
 
 const CODE_SYSTEM =
@@ -595,6 +613,9 @@ const SINGLE_FILE_RULE =
 const REASON_RULE =
   "Before your final answer, reason through the problem inside <think> and </think> tags. Keep the reasoning brief. " +
   "Write the final answer after the closing tag.";
+const SOURCE_RULE =
+  "Answer using the numbered sources below. Cite them inline like [1]. If the sources don't contain the answer, say so plainly instead of guessing. " +
+  "Sources come from Wikipedia and may not include the very latest news.";
 
 const QUILL_SVG =
   '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
@@ -635,6 +656,47 @@ const estTokens = (text) => Math.ceil((text || "").length / 4);
 const estPrompt = (msgs) => msgs.reduce((n, m) => n + estTokens(m.content) + 4, 0);
 
 /* ============================================================
+   Web search (Wikipedia). Needs no key, no server, and no setup.
+   Wikipedia's API allows browser requests when origin=* is set.
+   ============================================================ */
+async function searchWikipedia(query) {
+  const q = query.replace(/\s+/g, " ").trim().slice(0, 200);
+  if (!q) return [];
+  const url = new URL("https://en.wikipedia.org/w/api.php");
+  url.search = new URLSearchParams({
+    action: "query",
+    format: "json",
+    origin: "*",
+    generator: "search",
+    gsrsearch: q,
+    gsrlimit: "3",
+    prop: "extracts|info",
+    inprop: "url",
+    exintro: "1",
+    explaintext: "1",
+    redirects: "1",
+  }).toString();
+
+  const res = await fetch(url, { signal: AbortSignal.timeout(10000) });
+  if (!res.ok) throw new Error(`Wikipedia returned ${res.status}`);
+  const data = await res.json();
+  const pages = Object.values(data.query?.pages ?? {}).sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
+
+  return pages
+    .map((p, i) => ({
+      n: i + 1,
+      title: p.title,
+      url: p.fullurl || `https://en.wikipedia.org/wiki/${encodeURIComponent(p.title.replace(/ /g, "_"))}`,
+      text: (p.extract || "").replace(/\s+/g, " ").trim().slice(0, 1200),
+    }))
+    .filter((s) => s.text);
+}
+
+function sourcesBlock(sources) {
+  return sources.map((s) => `[${s.n}] ${s.title} (${s.url})\n${s.text}`).join("\n\n");
+}
+
+/* ============================================================
    Data model
    ============================================================ */
 function defaultSettings() {
@@ -649,6 +711,7 @@ function defaultSettings() {
     theme: matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark",
     sidebarCollapsed: false,
     reasonFirst: false,
+    search: true,
   };
 }
 
@@ -675,7 +738,6 @@ function normalizeUsage(u) {
   return { total: { prompt: num(u?.total?.prompt), completion: num(u?.total?.completion) }, byModel };
 }
 
-// Accepts the current format and every older backup format.
 function normalizeData(raw) {
   const out = {
     items: [], files: [], settings: defaultSettings(),
@@ -776,25 +838,24 @@ let stopRequested = false;
 let inFlight = null;
 let generatingId = null;
 let webgpuOK = false;
-let hw = null;                                   // detected device info, filled at startup
+let hw = null;
 let session = { prompt: 0, completion: 0, replies: 0 };
 let sticky = true;
 let renderQueued = false;
 let availableModels = MODELS;
+const lastRendered = new Map();
 
 /* ============================================================
    Hardware detection
-   Browsers don't expose free RAM or total VRAM. The values
-   below are the closest real signals they do provide.
    ============================================================ */
 async function probeHardware() {
   const info = {
     cores: navigator.hardwareConcurrency || null,
-    ramGB: navigator.deviceMemory ?? null,        // total RAM, bucketed and capped at 8 by browsers
+    ramGB: navigator.deviceMemory ?? null,
     webgpu: false,
     vendor: "",
     device: "",
-    maxBufferMB: null,                            // largest single GPU buffer allowed
+    maxBufferMB: null,
   };
   if (navigator.gpu) {
     try {
@@ -812,7 +873,6 @@ async function probeHardware() {
   return info;
 }
 
-// Rough performance tier from the signals above. Heuristic, not a benchmark.
 function tierOf(h) {
   if (!h) return { name: "Detecting…", maxTokens: 1024 };
   if (!h.webgpu) return { name: "No WebGPU", maxTokens: 256 };
@@ -828,19 +888,18 @@ function tierOf(h) {
 const tier = () => tierOf(hw);
 
 /* ============================================================
-   Model facts: context window and estimated memory
+   Model facts
    ============================================================ */
 function ctxOf(modelId) {
   const rec = prebuiltAppConfig?.model_list?.find((m) => m.model_id === modelId);
   return num(rec?.overrides?.context_window_size) || DEFAULT_CONTEXT;
 }
 
-// Estimate from the name: "-0.5B-" or "-135M-". Phi-3.5-mini has no size in its name, so assume 3.8B.
 function modelSizeGB(modelId) {
   const m = modelId.match(/-(\d+(?:\.\d+)?)([BM])-/);
   const params = m ? (m[2] === "B" ? Number(m[1]) : Number(m[1]) / 1000) : 3.8;
-  const bytesPerParam = /q0f16/.test(modelId) ? 2 : 0.6;   // q0f16 is unquantized fp16
-  return params * bytesPerParam + 0.3;                      // +0.3 GB runtime overhead
+  const bytesPerParam = /q0f16/.test(modelId) ? 2 : 0.6;
+  return params * bytesPerParam + 0.3;
 }
 
 function fitInfo(modelId) {
@@ -859,7 +918,6 @@ function requestedMaxTokens() {
   return state.settings.autoTokens ? tier().maxTokens : state.settings.maxTokens;
 }
 
-// Trims the oldest history so the prompt leaves room for the reply.
 function fitHistory(modelId, messages) {
   const ctx = ctxOf(modelId);
   const reserve = Math.min(requestedMaxTokens(), Math.floor(ctx / 2));
@@ -878,7 +936,7 @@ function plannedMaxTokens(modelId, promptEst) {
 function recordUsage(item, modelId, promptTokens, completionTokens) {
   item.tokens.prompt += promptTokens;
   item.tokens.completion += completionTokens;
-  item.contextUsed = promptTokens + completionTokens;  // the whole conversation the model just saw, plus its reply
+  item.contextUsed = promptTokens + completionTokens;
 
   const u = state.usage;
   u.total.prompt += promptTokens;
@@ -958,7 +1016,7 @@ function extractCodeFiles(text) {
 }
 
 /* ============================================================
-   Markdown (marked → DOMPurify → highlight.js)
+   Markdown
    ============================================================ */
 function renderMarkdown(text) {
   const clean = DOMPurify.sanitize(marked.parse(text, { gfm: true, breaks: true }));
@@ -1014,7 +1072,7 @@ function renderMarkdown(text) {
 }
 
 /* ============================================================
-   Disclosures
+   Disclosures and sources
    ============================================================ */
 const modelLabel = (id) => MODELS.find((m) => m.id === id)?.label ?? id;
 
@@ -1054,10 +1112,30 @@ function updateThink(bubble, think, thinking) {
 function statsDisclosure(stats) {
   const d = createDisclosure("stats", `⚡ ${(stats.tps ?? 0).toFixed(1)} tok/s · ${((stats.totalMs ?? 0) / 1000).toFixed(1)} s`);
   const ttft = stats.ttftMs != null ? `${Math.round(stats.ttftMs)} ms` : "—";
+  const approx = stats.estimated ? "≈" : "";
   d.querySelector(".disc-body").textContent =
-    `In ${fmt(stats.promptTokens)} · Out ${fmt(stats.completionTokens)} tokens · Limit ${fmt(stats.limit)} · ` +
-    `Context ${fmt(stats.ctx)} · First token ${ttft} · ${modelLabel(stats.model)}${stats.stopped ? " · stopped early" : ""}`;
+    `In ${approx}${fmt(stats.promptTokens)} · Out ${approx}${fmt(stats.completionTokens)} tokens · Limit ${fmt(stats.limit)} · ` +
+    `Context ${fmt(stats.ctx)} · First token ${ttft} · ${modelLabel(stats.model)}${stats.stopped ? " · stopped early" : ""}` +
+    (stats.estimated ? " · counts estimated" : "");
   return d;
+}
+
+function sourcesEl(reply) {
+  const hasSources = reply.sources?.length;
+  if (!hasSources && !reply.searchNote) return null;
+  const wrap = el("div", "sources");
+  if (reply.searchNote) wrap.append(el("div", "src-note", reply.searchNote));
+  if (hasSources) {
+    wrap.append(el("div", "src-label", "Sources"));
+    for (const s of reply.sources) {
+      const a = el("a", "src-link", `[${s.n}] ${s.title}`);
+      a.href = s.url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      wrap.append(a);
+    }
+  }
+  return wrap;
 }
 
 /* ============================================================
@@ -1137,7 +1215,6 @@ async function ensureModel(modelId) {
 
   setLoading(true);
   try {
-    // Reloading swaps weights in place, so only one model occupies GPU memory at a time.
     if (!engine) {
       engine = await CreateMLCEngine(modelId, { initProgressCallback: onLoadProgress });
     } else {
@@ -1396,7 +1473,7 @@ function emptyState() {
   const chips = el("div", "chips");
   const suggestions = isCode
     ? ["Make a Python snake game in one file", "Make a to-do list web page", "Write a script that renames photos by date"]
-    : ["Explain WebGPU in simple terms", "Make a 3-day study plan for calculus", "Summarize how a neural network learns"];
+    : ["When does Avengers: Doomsday come out?", "Explain WebGPU in simple terms", "Make a 3-day study plan for calculus"];
   for (const suggestion of suggestions) {
     const chip = el("button", "chip", suggestion);
     chip.type = "button";
@@ -1428,7 +1505,9 @@ function avatarEl(role) {
 }
 
 function createMessageEl(msg, { animate = false } = {}) {
-  const row = el("div", `msg ${msg.role}${animate ? " enter" : ""}`);
+  const streaming = msg === inFlight;
+  const waiting = streaming && msg.role === "assistant" && !msg.error && !(msg.content || "").trim();
+  const row = el("div", `msg ${msg.role}${animate ? " enter" : ""}${waiting ? " waiting" : ""}`);
   row.dataset.id = msg.id;
   row.append(avatarEl(msg.role));
 
@@ -1441,12 +1520,15 @@ function createMessageEl(msg, { animate = false } = {}) {
   } else {
     const { think, answer, thinking } = splitThink(msg.content || "");
     updateThink(bubble, think, thinking);
-    const streaming = msg === inFlight;
-    if (streaming) md.classList.add("streaming");
-    if (!msg.content && streaming && !msg.error) md.append(typingEl());
-    else md.innerHTML = renderMarkdown(answer);
+    if (waiting) md.append(typingEl());
+    else {
+      md.innerHTML = renderMarkdown(answer);
+      if (streaming) md.classList.add("caret");
+    }
     bubble.append(md);
     if (msg.error) bubble.append(el("div", "error", `⚠ ${msg.error}`));
+    const sources = sourcesEl(msg);
+    if (sources) bubble.append(sources);
     if (msg.stats) bubble.append(statsDisclosure(msg.stats));
   }
 
@@ -1465,16 +1547,26 @@ function renderThread() {
   scrollIfSticky(true);
 }
 
-// Updates only the streaming reply in place so open disclosures and scroll position survive.
 function updateStreamRow(reply) {
   const row = thread.querySelector(`.msg[data-id="${reply.id}"]`);
   if (!row) return;
+  if (lastRendered.get(reply.id) === reply.content) return;
+  lastRendered.set(reply.id, reply.content);
+
   const bubble = row.querySelector(".bubble");
   const md = row.querySelector(".md");
   const { think, answer, thinking } = splitThink(reply.content);
+  const waiting = !answer.trim();
+
+  row.classList.toggle("waiting", waiting);
   updateThink(bubble, think, thinking);
-  if (!reply.content) md.replaceChildren(typingEl());
-  else md.innerHTML = renderMarkdown(answer);
+  if (waiting) {
+    md.replaceChildren(typingEl());
+    md.classList.remove("caret");
+  } else {
+    md.innerHTML = renderMarkdown(answer);
+    md.classList.add("caret");
+  }
   scrollIfSticky();
 }
 
@@ -1547,6 +1639,7 @@ function updateSendButton() {
 
 function updateToggles() {
   reasonBtn.setAttribute("aria-pressed", String(!!state.settings.reasonFirst));
+  searchBtn.setAttribute("aria-pressed", String(!!state.settings.search));
 }
 
 function autosize() {
@@ -1573,11 +1666,12 @@ function buildModelSelect() {
 /* ============================================================
    Generation
    ============================================================ */
-function buildMessages(item, mode) {
+function buildMessages(item, mode, sources = []) {
   const s = state.settings;
   const base = mode === "code" ? CODE_SYSTEM : s.systemPrompt.trim();
-  const system = [base, mode === "code" ? SINGLE_FILE_RULE : "", s.reasonFirst ? REASON_RULE : ""]
-    .filter(Boolean).join("\n\n");
+  const parts = [base, mode === "code" ? SINGLE_FILE_RULE : "", s.reasonFirst ? REASON_RULE : ""];
+  if (sources.length) parts.push(SOURCE_RULE, `SOURCES:\n${sourcesBlock(sources)}`);
+  const system = parts.filter(Boolean).join("\n\n");
   const messages = system ? [{ role: "system", content: system }] : [];
 
   const history = item.messages
@@ -1632,10 +1726,28 @@ async function send() {
   persist(true);
 
   try {
+    // Search first, so the sources can go into the prompt.
+    let sources = [];
+    if (state.settings.search) {
+      statusEl.textContent = "Searching Wikipedia…";
+      statusEl.className = "status busy";
+      try {
+        sources = await searchWikipedia(text);
+        reply.sources = sources.map(({ n, title, url }) => ({ n, title, url }));
+        if (!sources.length) {
+          reply.searchNote = "No Wikipedia articles matched this question, so the answer comes from the model's own knowledge.";
+        }
+      } catch (err) {
+        reply.searchNote = `Search couldn't reach Wikipedia (${err.message || "network error"}). The answer comes from the model's own knowledge.`;
+      } finally {
+        updateStatus();
+      }
+    }
+
     await ensureModel(modelId);
     const s = state.settings;
     const ctx = ctxOf(modelId);
-    const messages = fitHistory(modelId, buildMessages(item, mode));
+    const messages = fitHistory(modelId, buildMessages(item, mode, sources));
     const maxTok = plannedMaxTokens(modelId, estPrompt(messages));
 
     const t0 = performance.now();
@@ -1664,12 +1776,13 @@ async function send() {
 
     const totalMs = performance.now() - t0;
     const genMs = firstTokenAt !== null ? performance.now() - firstTokenAt : totalMs;
-    // Prefer the engine's exact counts. Fall back to estimates if it didn't report them.
+    const estimated = !usage;
     const promptTokens = usage?.prompt_tokens ?? estPrompt(messages);
-    const completionTokens = usage?.completion_tokens ?? deltas;
+    const completionTokens = usage?.completion_tokens ?? estTokens(reply.content);
     reply.stats = {
       promptTokens,
       completionTokens,
+      estimated,
       limit: maxTok,
       ctx,
       totalMs,
@@ -1695,11 +1808,11 @@ async function send() {
   }
 }
 
-// Replaces the streaming row with its final rendering and saves code files from project replies.
 function finalizeReply(item, reply, mode) {
   if (mode === "code" && !reply.error && reply.content && state.items.includes(item)) {
     addFilesFromReply(item, reply);
   }
+  lastRendered.delete(reply.id);
   const row = thread.querySelector(`.msg[data-id="${reply.id}"]`);
   if (row) row.replaceWith(createMessageEl(reply));
   renderSidebar();
@@ -1811,8 +1924,6 @@ function renderUsage() {
     ["Total", fmt(state.usage.total.prompt + state.usage.total.completion)],
   ]);
   for (const [id, v] of Object.entries(state.usage.byModel)) {
-    allTime.append(el("div", "kv"));
-    allTime.lastElementChild.replaceWith(Object.assign(el("div", "kv"), {}));
     const row = el("div", "kv");
     row.append(el("span", "", modelLabel(id)), el("span", "", `${fmt(v.prompt + v.completion)} tokens · ${fmt(v.replies)} replies`));
     allTime.append(row);
@@ -1829,19 +1940,17 @@ function renderUsage() {
     ["Max tokens in use", fmt(requestedMaxTokens())],
   ]));
 
-  const note = el("p", "usage-note",
+  usageBody.append(el("p", "usage-note",
     "Browsers don't expose free RAM or total VRAM. RAM is the total the browser reports (capped at 8 GB). " +
     "The GPU buffer limit is the largest single allocation allowed, not your total video memory. " +
-    "The performance tier is a heuristic built from these values.");
-  usageBody.append(note);
+    "The performance tier is a heuristic built from these values."));
 
   usageBody.append(section("Selected model", [
     ["Model", modelId ? modelLabel(modelId) : "None"],
     ["Context window", fmt(ctx)],
     ["Estimated memory", modelId ? `${modelSizeGB(modelId).toFixed(1)} GB` : "—"],
   ]));
-  const fitLine = el("p", `usage-note ${fit.cls}`, fit.text);
-  usageBody.append(fitLine);
+  usageBody.append(el("p", `usage-note ${fit.cls}`, fit.text));
 }
 
 function resetUsage() {
@@ -1926,7 +2035,6 @@ async function importData() {
     for (const f of data.files) filesById.set(f.id, f);
     state.files = [...filesById.values()].slice(0, 500);
 
-    // Merge usage counters so imported history isn't lost.
     state.usage.total.prompt += data.usage.total.prompt;
     state.usage.total.completion += data.usage.total.completion;
     for (const [id, v] of Object.entries(data.usage.byModel)) {
@@ -1972,6 +2080,12 @@ function bindEvents() {
 
   reasonBtn.onclick = () => {
     state.settings.reasonFirst = !state.settings.reasonFirst;
+    updateToggles();
+    persist(true);
+  };
+
+  searchBtn.onclick = () => {
+    state.settings.search = !state.settings.search;
     updateToggles();
     persist(true);
   };
@@ -2060,6 +2174,7 @@ const importInput = $("#importInput");
 const tabButtons = [...document.querySelectorAll(".seg-btn")];
 const modelSelect = $("#modelSelect");
 const statusEl = $("#engineStatus");
+const searchBtn = $("#searchBtn");
 const reasonBtn = $("#reasonBtn");
 const themeBtn = $("#themeBtn");
 const settingsBtn = $("#settingsBtn");
