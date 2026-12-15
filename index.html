@@ -41,10 +41,7 @@
     background: var(--panel); border-right: 1px solid var(--border);
     transition: width .32s var(--ease-out), border-color .32s, opacity .25s;
   }
-  .sidebar-inner {
-    width: 272px; height: 100%; padding: 12px 10px;
-    display: flex; flex-direction: column; gap: 10px;
-  }
+  .sidebar-inner { width: 272px; height: 100%; padding: 12px 10px; display: flex; flex-direction: column; gap: 10px; }
   .collapsed .sidebar { width: 0; border-right-color: transparent; opacity: 0; pointer-events: none; }
   .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .scrim { display: none; }
@@ -53,8 +50,7 @@
   .brand-name { font-weight: 650; font-size: 15px; letter-spacing: -.01em; white-space: nowrap; }
   .brand-mark {
     width: 28px; height: 28px; border-radius: 9px; flex-shrink: 0;
-    background: var(--accent); color: var(--accent-ink);
-    display: grid; place-items: center;
+    background: var(--accent); color: var(--accent-ink); display: grid; place-items: center;
   }
   .brand-mark svg { width: 16px; height: 16px; }
 
@@ -68,22 +64,12 @@
     border: 0; background: transparent; border-radius: 8px; padding: 6px 8px;
     font-size: 13px; color: var(--muted); cursor: pointer;
     transition: background-color .25s var(--ease-out), color .25s, box-shadow .25s;
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   }
   .seg-btn.active { background: var(--bg); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
-  .count {
-    font-size: 11px; min-width: 18px; padding: 0 5px; border-radius: 999px;
-    background: var(--hover); color: var(--muted); text-align: center;
-  }
-  .seg-btn.active .count { background: var(--accent); color: var(--accent-ink); }
 
-  .panel { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; animation: panelIn .3s var(--ease-out); }
-  .chat-list, .file-list, .project-list { display: flex; flex-direction: column; gap: 2px; padding-right: 2px; }
-  .chat-list { flex: 1; overflow-y: auto; }
-  .code-scroll { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
-  .section-label {
-    display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    font-size: 12px; color: var(--muted); padding: 6px 6px 2px;
+  .list-scroll {
+    flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 2px;
+    animation: panelIn .3s var(--ease-out);
   }
   .side-empty { font-size: 13px; color: var(--muted); padding: 8px; line-height: 1.5; }
   .side-foot { display: flex; gap: 6px; border-top: 1px solid var(--border); padding-top: 10px; }
@@ -94,52 +80,22 @@
     transition: background-color .2s var(--ease-out);
   }
   .chat-item:hover, .chat-item.active { background: var(--hover); }
+  .chat-item.active .chat-title { font-weight: 600; }
   .chat-title {
     flex: 1; min-width: 0; text-align: left; background: none; border: 0; cursor: pointer;
     padding: 8px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .chat-tag {
-    font-size: 11px; color: var(--muted); border: 1px solid var(--border); border-radius: 999px;
-    padding: 1px 7px; max-width: 84px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0;
-  }
+  .item-count { font-size: 11px; color: var(--muted); padding: 0 4px; flex-shrink: 0; }
   .chat-item .tiny { opacity: 0; transition: opacity .2s; }
   .chat-item:hover .tiny, .chat-item.active .tiny, .chat-item:focus-within .tiny { opacity: 1; }
   @media (hover: none) { .chat-item .tiny { opacity: 1; } }
 
-  .project-item {
-    display: flex; align-items: center; gap: 2px; border-radius: 8px; padding-right: 2px;
-    transition: background-color .2s var(--ease-out);
-  }
-  .project-item:hover, .project-item.active { background: var(--hover); }
-  .project-item.active .project-name { font-weight: 650; }
-  .project-name {
-    flex: 1; min-width: 0; text-align: left; background: none; border: 0; cursor: pointer;
-    padding: 8px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  .project-count { font-size: 11px; color: var(--muted); padding: 0 4px; flex-shrink: 0; }
-  .project-item .tiny { opacity: 0; transition: opacity .2s; }
-  .project-item:hover .tiny, .project-item.active .tiny, .project-item:focus-within .tiny { opacity: 1; }
-  @media (hover: none) { .project-item .tiny { opacity: 1; } }
-
-  .file-item {
-    display: flex; align-items: center; gap: 6px; padding: 8px; border-radius: 8px;
-    transition: background-color .2s var(--ease-out), opacity .2s, transform .2s var(--ease-out);
-  }
-  .file-item:hover { background: var(--hover); }
-  .file-item.leaving { opacity: 0; transform: translateX(-8px); }
-  .file-meta { flex: 1; min-width: 0; }
-  .file-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: ui-monospace, Menlo, Consolas, monospace; }
-  .file-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .file-actions { display: flex; gap: 2px; opacity: 0; transition: opacity .2s; }
-  .file-item:hover .file-actions, .file-item:focus-within .file-actions { opacity: 1; }
-  @media (hover: none) { .file-actions { opacity: 1; } }
-
   /* ---------- Controls ---------- */
-  .btn, .icon-btn, .chip, .chip-toggle, .send-btn, .cb-btn, .action-btn, .link-btn {
+  .btn, .icon-btn, .chip, .chip-toggle, .send-btn, .cb-btn, .action-btn, .fc-name, .fc-x {
     transition: background-color .2s var(--ease-out), color .2s, transform .15s var(--ease-out), opacity .2s, border-color .2s;
   }
-  .btn, .chip, .chip-toggle, .send-btn, .cb-btn, .action-btn, .icon-btn, .link-btn { cursor: pointer; }
-  .btn:active, .chip:active, .chip-toggle:active, .send-btn:not(:disabled):active, .cb-btn:active, .action-btn:active, .icon-btn:active, .link-btn:active {
+  .btn, .icon-btn, .chip, .chip-toggle, .send-btn, .cb-btn, .action-btn, .fc-name, .fc-x { cursor: pointer; }
+  .btn:active, .chip:active, .chip-toggle:active, .send-btn:not(:disabled):active, .cb-btn:active, .icon-btn:active, .fc-name:active {
     transform: scale(.96);
   }
   .btn {
@@ -150,7 +106,6 @@
   .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 600; }
   .btn.primary:hover { background: var(--accent); filter: brightness(1.06); }
   .btn:disabled { opacity: .5; cursor: not-allowed; }
-  .btn.full { width: 100%; }
   .icon-btn {
     width: 34px; height: 34px; border-radius: 8px; border: 0; background: transparent;
     font-size: 16px; flex-shrink: 0; display: inline-grid; place-items: center;
@@ -158,21 +113,9 @@
   .icon-btn:hover { background: var(--hover); }
   .icon-btn.tiny { width: 26px; height: 26px; font-size: 13px; }
   .action-btn {
-    background: transparent; border: 0; border-radius: 6px; padding: 4px 7px;
-    font-size: 12px; color: var(--muted);
+    background: transparent; border: 0; border-radius: 6px; padding: 4px 7px; font-size: 12px; color: var(--muted);
   }
   .action-btn:hover { background: var(--hover); color: var(--text); }
-  .action-btn.danger:hover { color: var(--danger); }
-  .link-btn {
-    background: none; border: 0; padding: 2px 4px; font-size: 12px; color: var(--muted); border-radius: 6px;
-  }
-  .link-btn:hover { color: var(--text); background: var(--hover); }
-  .select {
-    background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
-    padding: 6px 8px; font-size: 14px; max-width: 260px; cursor: pointer; transition: border-color .2s;
-  }
-  .select:hover { border-color: var(--muted); }
-  .select:disabled { opacity: .6; }
 
   .topbar {
     display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
@@ -182,19 +125,35 @@
   .topbar-brand .brand-mark { width: 24px; height: 24px; border-radius: 7px; }
   .topbar-brand .brand-mark svg { width: 13px; height: 13px; }
   .spacer { flex: 1; }
-  .status {
-    font-size: 12px; color: var(--muted); padding: 3px 9px; border-radius: 999px;
-    background: var(--hover); white-space: nowrap; transition: color .3s, background-color .3s;
-  }
-  .status.ok { color: var(--ok); }
-  .status.busy { color: var(--warn); }
-  .status.bad { color: var(--danger); }
   .chip-toggle {
     border: 1px solid var(--border); background: transparent; color: var(--muted);
     border-radius: 999px; padding: 4px 11px; font-size: 12.5px;
   }
   .chip-toggle:hover { color: var(--text); }
   .chip-toggle[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+
+  /* ---------- Project bar (files for the open thread) ---------- */
+  .project-bar {
+    display: flex; align-items: center; gap: 12px; padding: 8px 14px;
+    border-bottom: 1px solid var(--border); min-width: 0; animation: slideDown .3s var(--ease-out);
+  }
+  .project-bar-title { font-weight: 650; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 30%; flex-shrink: 1; min-width: 0; }
+  .file-strip { display: flex; gap: 6px; overflow-x: auto; min-width: 0; flex: 1; padding: 2px 0; align-items: center; }
+  .strip-note { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+  .file-chip {
+    display: inline-flex; align-items: center; flex-shrink: 0;
+    border: 1px solid var(--border); border-radius: 999px; background: var(--panel);
+    transition: background-color .2s var(--ease-out);
+  }
+  .file-chip:hover { background: var(--hover); }
+  .fc-name {
+    background: none; border: 0; padding: 4px 6px 4px 11px; font-size: 12.5px; white-space: nowrap;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+  }
+  .fc-x {
+    background: none; border: 0; padding: 4px 9px 4px 4px; font-size: 11px; color: var(--muted);
+  }
+  .fc-x:hover { color: var(--danger); }
 
   /* ---------- Notices & load progress ---------- */
   .notice {
@@ -307,27 +266,46 @@
   .typing i:nth-child(3) { animation-delay: .4s; }
 
   .empty { text-align: center; margin-top: 12vh; animation: fadeUp .5s var(--ease-out); }
-  .empty .empty-mark { width: 44px; height: 44px; margin: 0 auto 14px; border-radius: 14px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; }
+  .empty .empty-mark {
+    width: 44px; height: 44px; margin: 0 auto 14px; border-radius: 14px;
+    background: var(--accent); color: var(--accent-ink); display: grid; place-items: center;
+  }
   .empty .empty-mark svg { width: 22px; height: 22px; }
   .empty h1 { font-size: 26px; font-weight: 650; letter-spacing: -.01em; margin: 0 0 8px; }
   .empty p { color: var(--muted); margin: 0 auto; max-width: 480px; font-size: 14px; }
+  .empty .btn { margin-top: 18px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 22px; }
   .chip { background: var(--panel); border: 1px solid var(--border); border-radius: 999px; padding: 7px 14px; font-size: 13px; }
   .chip:hover { background: var(--hover); }
 
-  /* ---------- Composer ---------- */
+  /* ---------- Composer (prompt box with model picker inside) ---------- */
   .composer-wrap { width: 100%; max-width: 780px; margin: 0 auto; padding: 6px 18px 12px; }
   .composer {
-    display: flex; align-items: flex-end; gap: 8px; background: var(--panel);
-    border: 1px solid var(--border); border-radius: 22px; padding: 8px 8px 8px 16px;
+    display: flex; flex-direction: column; gap: 4px; background: var(--panel);
+    border: 1px solid var(--border); border-radius: 22px; padding: 10px 12px 8px 16px;
     transition: border-color .25s, box-shadow .25s;
   }
   .composer:focus-within { border-color: var(--focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 15%, transparent); }
   #input {
-    flex: 1; min-width: 0; resize: none; border: 0; outline: none; background: transparent;
-    padding: 7px 0; max-height: 200px; line-height: 1.5;
+    width: 100%; resize: none; border: 0; outline: none; background: transparent;
+    padding: 6px 0; max-height: 200px; line-height: 1.5;
   }
   #input::placeholder { color: var(--muted); }
+  .composer-bar { display: flex; align-items: center; gap: 8px; }
+  .model-pick {
+    background: transparent; border: 1px solid var(--border); border-radius: 999px;
+    padding: 4px 10px; font-size: 12.5px; color: var(--muted); cursor: pointer; max-width: 260px;
+    transition: color .2s, border-color .2s;
+  }
+  .model-pick:hover { color: var(--text); border-color: var(--muted); }
+  .model-pick:disabled { opacity: .6; cursor: not-allowed; }
+  .status {
+    font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    min-width: 0; transition: color .3s;
+  }
+  .status.ok { color: var(--ok); }
+  .status.busy { color: var(--warn); }
+  .status.bad { color: var(--danger); }
   .send-btn {
     width: 34px; height: 34px; border-radius: 50%; border: 0; flex-shrink: 0;
     background: var(--accent); color: var(--accent-ink); font-size: 16px; font-weight: 700;
@@ -348,10 +326,11 @@
     background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 22px;
     width: min(520px, 100%); display: flex; flex-direction: column; gap: 16px;
     transform: translateY(10px) scale(.98); transition: transform .3s var(--ease-out);
+    max-height: 86vh;
   }
   .modal.open .modal-card { transform: none; }
   .modal-card h2 { margin: 0; font-size: 18px; }
-  .modal-card.wide { width: min(860px, 100%); max-height: 86vh; }
+  .modal-card.wide { width: min(860px, 100%); }
   .preview-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
   .preview-head h2 { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 16px; overflow-wrap: anywhere; }
   .preview-actions { display: flex; gap: 8px; }
@@ -387,8 +366,9 @@
     }
     .drawer-open .scrim { opacity: 1; pointer-events: auto; }
     .msg.user .bubble { max-width: 92%; }
-    .select { max-width: 170px; }
+    .model-pick { max-width: 170px; }
     .topbar-brand .brand-name-long { display: none; }
+    .project-bar-title { max-width: 40%; }
   }
 
   /* ---------- Keyframes ---------- */
@@ -421,36 +401,19 @@
       </div>
 
       <div class="side-top">
-        <button id="newChatBtn" class="btn primary grow">+ New chat</button>
+        <button id="primaryBtn" class="btn primary grow">+ New chat</button>
         <button id="collapseBtn" class="icon-btn" title="Hide sidebar" aria-label="Hide sidebar">‹</button>
       </div>
 
-      <div class="seg" role="tablist" aria-label="Sidebar sections">
-        <button class="seg-btn active" role="tab" data-tab="chats" aria-selected="true">Chats</button>
-        <button class="seg-btn" role="tab" data-tab="code" aria-selected="false">Code <span class="count" id="fileCount">0</span></button>
+      <div class="seg" role="tablist" aria-label="Sections">
+        <button class="seg-btn active" role="tab" data-mode="chat" aria-selected="true">Chats</button>
+        <button class="seg-btn" role="tab" data-mode="code" aria-selected="false">Code</button>
       </div>
 
-      <div class="panel" id="chatsPanel">
-        <div class="chat-list" id="chatList"></div>
-      </div>
-
-      <div class="panel hidden" id="codePanel">
-        <button id="startProjectBtn" class="btn primary full" title="Create a project that saves its chats and files">+ Start new project</button>
-        <div class="code-scroll">
-          <div class="section-label">
-            <span>Projects</span>
-          </div>
-          <div class="project-list" id="projectList"></div>
-          <div class="section-label">
-            <span id="filesLabel">All files</span>
-            <button id="showAllBtn" class="link-btn hidden" title="Show files from every project">Show all</button>
-          </div>
-          <div class="file-list" id="fileList"></div>
-        </div>
-      </div>
+      <div class="list-scroll" id="itemList"></div>
 
       <div class="side-foot">
-        <button id="exportBtn" class="btn" title="Download chats, projects and files as JSON">Export</button>
+        <button id="exportBtn" class="btn" title="Download everything as a backup file">Export</button>
         <label class="btn" title="Import a Quill Intelligence backup" style="text-align:center;">
           Import
           <input type="file" id="importInput" accept="application/json,.json" hidden />
@@ -469,10 +432,7 @@
         </span>
         <span class="brand-name-long">Quill Intelligence</span>
       </div>
-      <select id="modelSelect" class="select" aria-label="Model"></select>
-      <span id="engineStatus" class="status">Not loaded</span>
       <div class="spacer"></div>
-      <button id="singleFileBtn" class="chip-toggle" aria-pressed="false" title="Ask the model for one complete, downloadable file">Single file</button>
       <button id="reasonBtn" class="chip-toggle" aria-pressed="false" title="Let the model reason first in a collapsible block">Reason first</button>
       <button id="themeBtn" class="icon-btn" title="Toggle light / dark" aria-label="Toggle theme">◐</button>
       <button id="settingsBtn" class="icon-btn" title="Settings" aria-label="Settings">⚙</button>
@@ -486,6 +446,11 @@
       <div class="load-detail" id="loadDetail"></div>
     </div>
 
+    <div id="projectBar" class="project-bar hidden">
+      <span id="projectTitle" class="project-bar-title"></span>
+      <div class="file-strip" id="fileStrip"></div>
+    </div>
+
     <section class="chat-view" id="chatView">
       <div class="thread" id="thread"></div>
     </section>
@@ -493,9 +458,14 @@
     <footer class="composer-wrap">
       <div class="composer">
         <textarea id="input" rows="1" placeholder="Message Quill Intelligence…" aria-label="Message"></textarea>
-        <button id="sendBtn" class="send-btn" title="Send (Enter)" aria-label="Send">↑</button>
+        <div class="composer-bar">
+          <select id="modelSelect" class="model-pick" aria-label="Model"></select>
+          <span id="engineStatus" class="status">Not loaded</span>
+          <div class="spacer"></div>
+          <button id="sendBtn" class="send-btn" title="Send (Enter)" aria-label="Send">↑</button>
+        </div>
       </div>
-      <div class="fine">Quill Intelligence runs on your device. Chats stay in this browser unless you export them.</div>
+      <div class="fine">Runs on your device. Chats and projects stay in this browser unless you export them.</div>
     </footer>
   </main>
 </div>
@@ -504,8 +474,8 @@
   <div class="modal-card">
     <h2 id="settingsTitle">Settings</h2>
     <label class="field">
-      <span>System prompt</span>
-      <textarea id="sysPrompt" rows="5" placeholder="Instructions the model follows in every reply"></textarea>
+      <span>System prompt (chats only)</span>
+      <textarea id="sysPrompt" rows="5" placeholder="Instructions the model follows in every chat reply"></textarea>
     </label>
     <label class="field">
       <span class="field-row"><span>Temperature</span><span id="tempVal" class="field-hint"></span></span>
@@ -543,26 +513,31 @@ import { marked } from "https://cdn.jsdelivr.net/npm/marked@12.0.2/+esm";
 import DOMPurify from "https://cdn.jsdelivr.net/npm/dompurify@3.1.6/+esm";
 
 /* ============================================================
-   Models (smallest first). Any ID the installed WebLLM build
-   doesn't ship is hidden automatically and logged to the console.
+   Models. Coding models (name contains "Coder") appear only in
+   the Code section. Everything else appears in Chats.
+   Any ID the installed WebLLM build lacks is hidden automatically.
    ============================================================ */
 const MODELS = [
   { id: "SmolLM2-135M-Instruct-q0f16-MLC",         label: "SmolLM2 · 135M (smallest)" },
   { id: "SmolLM2-360M-Instruct-q4f16_1-MLC",       label: "SmolLM2 · 360M" },
   { id: "Qwen2.5-0.5B-Instruct-q4f16_1-MLC",       label: "Qwen 2.5 · 0.5B" },
-  { id: "Qwen2.5-Coder-0.5B-Instruct-q4f16_1-MLC", label: "Qwen 2.5 Coder · 0.5B (code)" },
   { id: "Llama-3.2-1B-Instruct-q4f16_1-MLC",       label: "Llama 3.2 · 1B Instruct" },
-  { id: "Qwen2.5-Coder-1.5B-Instruct-q4f16_1-MLC", label: "Qwen 2.5 Coder · 1.5B (code)" },
   { id: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",       label: "Qwen 2.5 · 1.5B Instruct" },
   { id: "Phi-3.5-mini-instruct-q4f16_1-MLC",       label: "Phi 3.5 mini · Instruct" },
   { id: "SmolLM2-1.7B-Instruct-q4f16_1-MLC",       label: "SmolLM2 · 1.7B Instruct" },
+  { id: "Qwen2.5-Coder-0.5B-Instruct-q4f16_1-MLC", label: "Qwen 2.5 Coder · 0.5B" },
+  { id: "Qwen2.5-Coder-1.5B-Instruct-q4f16_1-MLC", label: "Qwen 2.5 Coder · 1.5B" },
 ];
 
-// Kept the same storage key so existing chats, files, and settings still load.
-const STORE_KEY = "localchat.v1";
+const CODER = /coder/i;
 const APP_NAME = "Quill Intelligence";
-const MAX_HISTORY_MESSAGES = 24;
+const STORE_KEY = "quill.v2";
+const LEGACY_KEY = "localchat.v1";
+const MAX_HISTORY = 24;
+const DEFAULT_TITLES = ["New chat", "Untitled project"];
 
+const CODE_SYSTEM =
+  "You are Quill Intelligence's coding assistant. Write correct, complete, runnable code that does what the user asked. Keep explanations short.";
 const SINGLE_FILE_RULE =
   'When the user asks for code, reply with exactly one complete, runnable file in a single fenced code block. ' +
   'Put the filename on the first line inside the block as a comment, for example "# file: game.py" for Python or ' +
@@ -601,107 +576,93 @@ const uid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now().toStr
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 const isMobile = () => matchMedia("(max-width: 800px)").matches;
 const isValidMessage = (m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string";
-const isValidChat = (c) => c && typeof c.id === "string" && typeof c.title === "string" && Array.isArray(c.messages);
-const isValidFile = (f) => f && typeof f.id === "string" && typeof f.name === "string" && typeof f.content === "string";
+const isValidItem = (o) => o && typeof o.id === "string" && typeof o.title === "string" && Array.isArray(o.messages);
 const isValidProject = (p) => p && typeof p.id === "string" && typeof p.name === "string";
-const normalizeChat = (c) => ({
-  ...c,
-  messages: c.messages.filter(isValidMessage).map((m) => ({ ...m, id: typeof m.id === "string" ? m.id : uid() })),
-});
+const isValidFile = (f) => f && typeof f.id === "string" && typeof f.name === "string" && typeof f.content === "string";
 
 /* ============================================================
-   DOM
+   Data model
+   A "chat" item lives in Chats. A "project" item lives in Code.
+   Both are conversations; projects also collect code files.
    ============================================================ */
-const app = $("#app");
-const chatList = $("#chatList");
-const projectList = $("#projectList");
-const fileList = $("#fileList");
-const fileCount = $("#fileCount");
-const filesLabel = $("#filesLabel");
-const showAllBtn = $("#showAllBtn");
-const startProjectBtn = $("#startProjectBtn");
-const chatsPanel = $("#chatsPanel");
-const codePanel = $("#codePanel");
-const tabButtons = [...document.querySelectorAll(".seg-btn")];
-const newChatBtn = $("#newChatBtn");
-const collapseBtn = $("#collapseBtn");
-const menuBtn = $("#menuBtn");
-const scrim = $("#scrim");
-const exportBtn = $("#exportBtn");
-const importInput = $("#importInput");
-const modelSelect = $("#modelSelect");
-const statusEl = $("#engineStatus");
-const singleFileBtn = $("#singleFileBtn");
-const reasonBtn = $("#reasonBtn");
-const themeBtn = $("#themeBtn");
-const settingsBtn = $("#settingsBtn");
-const alertsEl = $("#alerts");
-const loadPanel = $("#loadPanel");
-const loadPhase = $("#loadPhase");
-const loadPct = $("#loadPct");
-const loadBar = $("#loadBar");
-const loadDetail = $("#loadDetail");
-const chatView = $("#chatView");
-const thread = $("#thread");
-const input = $("#input");
-const sendBtn = $("#sendBtn");
-const settingsModal = $("#settingsModal");
-const sysPrompt = $("#sysPrompt");
-const temperature = $("#temperature");
-const tempVal = $("#tempVal");
-const maxTokens = $("#maxTokens");
-const settingsSave = $("#settingsSave");
-const settingsCancel = $("#settingsCancel");
-const previewModal = $("#previewModal");
-const previewTitle = $("#previewTitle");
-const previewCode = $("#previewCode");
-const previewCopy = $("#previewCopy");
-const previewDownload = $("#previewDownload");
-const previewClose = $("#previewClose");
-
-/* ============================================================
-   State & persistence
-   ============================================================ */
-const DEFAULT_SETTINGS = {
-  model: MODELS[0].id,
-  systemPrompt: `You are ${APP_NAME}, a helpful, precise assistant. Use Markdown when it helps.`,
-  temperature: 0.7,
-  maxTokens: 1024,
-  theme: matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark",
-  sidebarCollapsed: false,
-  singleFile: false,
-  reasonFirst: false,
-};
-
-// Clears any project reference that points at a project that no longer exists.
-function cleanProjectRefs(s) {
-  const ids = new Set(s.projects.map((p) => p.id));
-  const fix = (x) => ({ ...x, projectId: x.projectId && ids.has(x.projectId) ? x.projectId : null });
-  s.chats = s.chats.map(fix);
-  s.files = s.files.map(fix);
-  if (!ids.has(s.activeProjectId)) s.activeProjectId = null;
-  return s;
+function defaultSettings() {
+  const chatDefault = MODELS.find((m) => !CODER.test(m.id)).id;
+  const codeDefault = MODELS.find((m) => CODER.test(m.id)).id;
+  return {
+    models: { chat: chatDefault, code: codeDefault },
+    systemPrompt: `You are ${APP_NAME}, a helpful, precise assistant. Use Markdown when it helps.`,
+    temperature: 0.7,
+    maxTokens: 1024,
+    theme: matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark",
+    sidebarCollapsed: false,
+    reasonFirst: false,
+  };
 }
 
-function loadState() {
-  const fallback = { projects: [], activeProjectId: null, chats: [], activeId: null, files: [], settings: { ...DEFAULT_SETTINGS } };
+function normalizeItem(o, kind) {
+  return {
+    id: o.id,
+    kind,
+    title: o.title.trim() || (kind === "chat" ? "New chat" : "Untitled project"),
+    messages: o.messages.filter(isValidMessage).map((m) => ({ ...m, id: typeof m.id === "string" ? m.id : uid() })),
+    createdAt: typeof o.createdAt === "number" ? o.createdAt : Date.now(),
+    updatedAt: typeof o.updatedAt === "number" ? o.updatedAt : Date.now(),
+  };
+}
+
+// Accepts the current format and every older backup format.
+function normalizeData(raw) {
+  const out = { items: [], files: [], settings: defaultSettings(), active: { chat: null, project: null }, mode: "chat" };
+  if (!raw || typeof raw !== "object") return out;
+
+  const items = [];
+  if (Array.isArray(raw.items)) {
+    for (const it of raw.items) if (isValidItem(it)) items.push(normalizeItem(it, it.kind === "project" ? "project" : "chat"));
+  } else {
+    // Older formats: separate chats and projects. Old projects become project items.
+    if (Array.isArray(raw.chats)) for (const c of raw.chats) if (isValidItem(c)) items.push(normalizeItem(c, "chat"));
+    if (Array.isArray(raw.projects)) {
+      for (const p of raw.projects.filter(isValidProject)) {
+        items.push(normalizeItem({ id: p.id, title: p.name, messages: [], createdAt: p.createdAt, updatedAt: p.updatedAt }, "project"));
+      }
+    }
+  }
+  const seen = new Set();
+  out.items = items.filter((i) => (seen.has(i.id) ? false : (seen.add(i.id), true)));
+
+  const files = Array.isArray(raw.files) ? raw.files.filter(isValidFile) : [];
+  out.files = files
+    .map((f) => ({ ...f, ownerId: f.ownerId ?? f.projectId ?? f.chatId ?? null }))
+    .filter((f) => seen.has(f.ownerId));
+
+  const d = defaultSettings();
+  const s = raw.settings && typeof raw.settings === "object" ? raw.settings : {};
+  const legacyChatModel = typeof s.model === "string" && !CODER.test(s.model) ? s.model : null;
+  out.settings = {
+    ...d,
+    ...s,
+    models: { ...d.models, ...(legacyChatModel ? { chat: legacyChatModel } : {}), ...(s.models && typeof s.models === "object" ? s.models : {}) },
+  };
+
+  const a = raw.active && typeof raw.active === "object" ? raw.active : {};
+  out.active = {
+    chat: typeof a.chat === "string" ? a.chat : typeof raw.activeId === "string" ? raw.activeId : null,
+    project: typeof a.project === "string" ? a.project : typeof raw.activeProjectId === "string" ? raw.activeProjectId : null,
+  };
+  out.mode = raw.mode === "code" ? "code" : "chat";
+  return out;
+}
+
+function loadData() {
   try {
-    const raw = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
-    if (!raw || typeof raw !== "object") return fallback;
-    return cleanProjectRefs({
-      projects: Array.isArray(raw.projects) ? raw.projects.filter(isValidProject) : [],
-      activeProjectId: typeof raw.activeProjectId === "string" ? raw.activeProjectId : null,
-      chats: Array.isArray(raw.chats) ? raw.chats.filter(isValidChat).map(normalizeChat) : [],
-      activeId: typeof raw.activeId === "string" ? raw.activeId : null,
-      files: Array.isArray(raw.files) ? raw.files.filter(isValidFile) : [],
-      settings: { ...DEFAULT_SETTINGS, ...(raw.settings && typeof raw.settings === "object" ? raw.settings : {}) },
-    });
+    const raw = JSON.parse(localStorage.getItem(STORE_KEY) || localStorage.getItem(LEGACY_KEY) || "null");
+    return normalizeData(raw);
   } catch {
-    return fallback;
+    return normalizeData(null);
   }
 }
 
-let state = loadState();
+let state = loadData();
 let saveTimer = null;
 
 function persist(now = false) {
@@ -710,11 +671,25 @@ function persist(now = false) {
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify(state));
     } catch {
-      setNotice("Couldn't save to browser storage (it may be full). Export a backup, then delete some chats or files.", "error");
+      setNotice("Couldn't save to browser storage (it may be full). Export a backup, then delete some chats or projects.", "error");
     }
   };
   if (now) write();
   else saveTimer = setTimeout(write, 300);
+}
+
+const kindOf = (mode) => (mode === "code" ? "project" : "chat");
+const itemsOf = (kind) => state.items.filter((i) => i.kind === kind).sort((a, b) => b.updatedAt - a.updatedAt);
+const activeOf = (kind) => state.items.find((i) => i.id === state.active[kind] && i.kind === kind) ?? itemsOf(kind)[0] ?? null;
+const currentItem = () => activeOf(kindOf(state.mode));
+const filesOf = (item) => (item ? state.files.filter((f) => f.ownerId === item.id) : []);
+
+function cleanupActive() {
+  for (const kind of ["chat", "project"]) {
+    if (!state.items.some((i) => i.id === state.active[kind] && i.kind === kind)) {
+      state.active[kind] = itemsOf(kind)[0]?.id ?? null;
+    }
+  }
 }
 
 /* ============================================================
@@ -726,6 +701,7 @@ let loading = false;
 let busy = false;
 let stopRequested = false;
 let inFlight = null;
+let generatingId = null;
 let webgpuOK = false;
 let sticky = true;
 let renderQueued = false;
@@ -852,7 +828,7 @@ function renderMarkdown(text) {
 }
 
 /* ============================================================
-   Disclosures (animated via grid-template-rows)
+   Disclosures
    ============================================================ */
 function createDisclosure(kind, label) {
   const root = el("div", `disclosure ${kind}`);
@@ -862,8 +838,7 @@ function createDisclosure(kind, label) {
   toggle.append(el("span", "disc-chevron", "›"), el("span", "disc-label", label));
   const wrap = el("div", "disc-wrap");
   const inner = el("div", "disc-inner");
-  const body = el("div", "disc-body");
-  inner.append(body);
+  inner.append(el("div", "disc-body"));
   wrap.append(inner);
   root.append(toggle, wrap);
   toggle.onclick = () => {
@@ -893,12 +868,14 @@ function statsDisclosure(stats) {
   const ttft = stats.ttftMs != null ? `${Math.round(stats.ttftMs)} ms` : "—";
   d.querySelector(".disc-body").textContent =
     `Tokens: ${stats.tokens} · Time to first token: ${ttft} · Total: ${(stats.totalMs / 1000).toFixed(2)} s · ` +
-    `Model: ${stats.model}${stats.stopped ? " · stopped early" : ""}`;
+    `Model: ${modelLabel(stats.model)}${stats.stopped ? " · stopped early" : ""}`;
   return d;
 }
 
+const modelLabel = (id) => MODELS.find((m) => m.id === id)?.label ?? id;
+
 /* ============================================================
-   Notices & feedback
+   Notices & utilities
    ============================================================ */
 function setNotice(message, kind = "warn") {
   alertsEl.replaceChildren();
@@ -934,6 +911,10 @@ function downloadFile(name, content) {
 /* ============================================================
    Model loading
    ============================================================ */
+function modelsFor(mode) {
+  return availableModels.filter((m) => CODER.test(m.id) === (mode === "code"));
+}
+
 function onLoadProgress(report) {
   const text = report.text || "";
   const pct = Math.round((report.progress || 0) * 100);
@@ -962,14 +943,15 @@ function setLoading(value) {
   }
   updateStatus();
   updateSendButton();
+  renderModelSelect();
 }
 
-async function ensureModel() {
-  const modelId = state.settings.model;
+async function ensureModel(modelId) {
   if (engine && loadedModel === modelId) return;
 
   setLoading(true);
   try {
+    // Reloading swaps weights in place, so only one model occupies GPU memory at a time.
     if (!engine) {
       engine = await CreateMLCEngine(modelId, { initProgressCallback: onLoadProgress });
     } else {
@@ -981,130 +963,96 @@ async function ensureModel() {
     engine = null;
     loadedModel = null;
     const hint = /NetworkError|Failed to fetch/i.test(String(err?.message))
-      ? "\nA network request failed. Make sure you're on the correct address in Chrome or Edge, that no VPN or proxy blocks huggingface.co, and that the connection is stable. Then press Send to resume."
+      ? "\nA network request failed. Check that no VPN or proxy blocks huggingface.co and that the connection is stable. Then press Send to resume."
       : "";
-    throw new Error(`Model failed to load (${modelId}): ${err?.message || err}${hint}`);
+    throw new Error(`Model failed to load (${modelLabel(modelId)}): ${err?.message || err}${hint}`);
   } finally {
     setLoading(false);
   }
 }
 
 /* ============================================================
-   Projects
+   Items: chats and projects
    ============================================================ */
-function createProject(name) {
-  const project = { id: uid(), name, createdAt: Date.now(), updatedAt: Date.now() };
-  state.projects.unshift(project);
-  state.activeProjectId = project.id;
+function createItem(kind, title) {
+  const item = { id: uid(), kind, title, messages: [], createdAt: Date.now(), updatedAt: Date.now() };
+  state.items.push(item);
+  state.active[kind] = item.id;
   persist(true);
-  return project;
+  return item;
 }
 
-function openProject(id) {
-  state.activeProjectId = id;
+function selectItem(id) {
+  const item = state.items.find((i) => i.id === id);
+  if (!item) return;
+  state.active[item.kind] = id;
   persist(true);
-  renderCodePanel();
+  renderAll();
+  closeDrawer();
 }
 
-function showAllFiles() {
-  state.activeProjectId = null;
-  persist(true);
-  renderCodePanel();
-}
-
-function renameProject(id) {
-  const project = state.projects.find((p) => p.id === id);
-  if (!project) return;
-  const name = prompt("Rename project", project.name);
+function renameItem(id) {
+  const item = state.items.find((i) => i.id === id);
+  if (!item) return;
+  const name = prompt(item.kind === "project" ? "Rename project" : "Rename chat", item.title);
   if (name && name.trim()) {
-    project.name = name.trim().slice(0, 120);
-    project.updatedAt = Date.now();
+    item.title = name.trim().slice(0, 120);
     persist(true);
     renderAll();
   }
 }
 
-function deleteProject(id) {
-  const project = state.projects.find((p) => p.id === id);
-  if (!project) return;
-  if (!confirm(`Delete the project "${project.name}"? Its chats and files will move to All files and won't be lost.`)) return;
-  state.projects = state.projects.filter((p) => p.id !== id);
-  cleanProjectRefs(state);
+function deleteItem(id) {
+  const item = state.items.find((i) => i.id === id);
+  if (!item) return;
+  const fileCount = filesOf(item).length;
+  const message = item.kind === "project"
+    ? `Delete the project "${item.title}" and its ${fileCount} file(s)? This can't be undone.`
+    : `Delete "${item.title}"? This can't be undone.`;
+  if (!confirm(message)) return;
+
+  if (busy && generatingId === id) stopGeneration();
+  state.items = state.items.filter((i) => i.id !== id);
+  state.files = state.files.filter((f) => f.ownerId !== id);
+  if (state.active[item.kind] === id) state.active[item.kind] = null;
+  if (!itemsOf("chat").length) createItem("chat", "New chat");
+  cleanupActive();
   persist(true);
   renderAll();
 }
 
-function startNewProject() {
-  const name = prompt("Name your new project", `Project ${state.projects.length + 1}`);
+function setMode(mode) {
+  state.mode = mode;
+  if (mode === "chat" && !itemsOf("chat").length) createItem("chat", "New chat");
+  persist(true);
+  renderAll();
+  closeDrawer();
+}
+
+function promptNewProject() {
+  const name = prompt("Name your new project", `Project ${itemsOf("project").length + 1}`);
   if (name === null) return;
-  const project = createProject(name.trim() || `Project ${state.projects.length + 1}`);
-  createChat(true, project.id);
-  setSidebarTab("chats");
+  createItem("project", name.trim() || "Untitled project");
+  state.mode = "code";
+  persist(true);
   renderAll();
   closeDrawer();
   input.focus();
 }
 
 /* ============================================================
-   Chats
-   ============================================================ */
-function createChat(activate = true, projectId = state.activeProjectId) {
-  const chat = {
-    id: uid(), title: "New chat", messages: [], projectId: projectId ?? null,
-    createdAt: Date.now(), updatedAt: Date.now(),
-  };
-  state.chats.unshift(chat);
-  if (activate) state.activeId = chat.id;
-  persist(true);
-  return chat;
-}
-
-const activeChat = () => state.chats.find((c) => c.id === state.activeId) ?? state.chats[0];
-
-function selectChat(id) {
-  if (state.activeId === id) return closeDrawer();
-  state.activeId = id;
-  persist(true);
-  renderAll();
-  closeDrawer();
-}
-
-function renameChat(id) {
-  const chat = state.chats.find((c) => c.id === id);
-  if (!chat) return;
-  const name = prompt("Rename chat", chat.title);
-  if (name && name.trim()) {
-    chat.title = name.trim().slice(0, 120);
-    persist(true);
-    renderSidebar();
-  }
-}
-
-function deleteChat(id) {
-  const chat = state.chats.find((c) => c.id === id);
-  if (!chat) return;
-  if (!confirm(`Delete "${chat.title}"? Its code files stay in the Code tab.`)) return;
-  if (busy && id === state.activeId) stopGeneration();
-  state.chats = state.chats.filter((c) => c.id !== id);
-  if (!state.chats.length) createChat(false, null);
-  if (!state.chats.some((c) => c.id === state.activeId)) state.activeId = state.chats[0].id;
-  persist(true);
-  renderAll();
-}
-
-/* ============================================================
    Code files
    ============================================================ */
-function addFilesFromReply(chat, reply) {
+function addFilesFromReply(item, reply) {
   const { answer } = splitThink(reply.content);
   const found = extractCodeFiles(answer);
   for (const f of found.reverse()) {
     state.files.unshift({
       id: uid(), name: f.name, lang: f.lang, content: f.content,
-      chatId: chat.id, projectId: chat.projectId ?? null, messageId: reply.id, createdAt: Date.now(),
+      ownerId: item.id, messageId: reply.id, createdAt: Date.now(),
     });
   }
-  state.files = state.files.slice(0, 300);
+  state.files = state.files.slice(0, 500);
 }
 
 function deleteFile(id) {
@@ -1112,156 +1060,141 @@ function deleteFile(id) {
   if (!file || !confirm(`Delete ${file.name}? This can't be undone.`)) return;
   state.files = state.files.filter((f) => f.id !== id);
   persist(true);
-  renderCodePanel();
-}
-
-function renderCodePanel() {
-  renderProjectList();
-  renderFileList();
-}
-
-function renderProjectList() {
-  projectList.replaceChildren();
-  if (!state.projects.length) {
-    projectList.append(el("div", "side-empty", "No projects yet. Start one above to keep related chats and files together."));
-    return;
-  }
-  for (const p of state.projects) {
-    const row = el("div", "project-item" + (p.id === state.activeProjectId ? " active" : ""));
-    const open = el("button", "project-name", p.name);
-    open.type = "button";
-    open.title = `Open ${p.name}`;
-    open.onclick = () => openProject(p.id);
-
-    const count = el("span", "project-count", String(state.files.filter((f) => f.projectId === p.id).length));
-    count.title = "Code files in this project";
-
-    const rename = el("button", "icon-btn tiny", "✎");
-    rename.type = "button";
-    rename.title = "Rename project";
-    rename.setAttribute("aria-label", `Rename ${p.name}`);
-    rename.onclick = () => renameProject(p.id);
-
-    const del = el("button", "icon-btn tiny", "✕");
-    del.type = "button";
-    del.title = "Delete project";
-    del.setAttribute("aria-label", `Delete ${p.name}`);
-    del.onclick = () => deleteProject(p.id);
-
-    row.append(open, count, rename, del);
-    projectList.append(row);
-  }
-}
-
-function renderFileList() {
-  fileList.replaceChildren();
-  fileCount.textContent = String(state.files.length);
-
-  const project = state.projects.find((p) => p.id === state.activeProjectId);
-  filesLabel.textContent = project ? `Files in ${project.name}` : "All files";
-  showAllBtn.classList.toggle("hidden", !project);
-
-  const files = project ? state.files.filter((f) => f.projectId === project.id) : state.files;
-  if (!files.length) {
-    fileList.append(el("div", "side-empty", project
-      ? "No code files in this project yet. Ask for a complete file in a chat inside it."
-      : "No code files yet. Try asking for one, like \"make a Python snake game\"."));
-    return;
-  }
-
-  for (const f of files) {
-    const row = el("div", "file-item");
-    const meta = el("div", "file-meta");
-    const chat = state.chats.find((c) => c.id === f.chatId);
-    const lines = f.content.split("\n").length;
-    meta.append(
-      el("div", "file-name", f.name),
-      el("div", "file-sub", `${chat ? chat.title : "Deleted chat"} · ${lines} lines`),
-    );
-    const actions = el("div", "file-actions");
-
-    const view = el("button", "action-btn", "View");
-    view.type = "button";
-    view.onclick = () => openPreview(f);
-
-    const copy = el("button", "action-btn", "Copy");
-    copy.type = "button";
-    copy.onclick = () => copyText(f.content, copy, "Copy");
-
-    const save = el("button", "action-btn", "Save");
-    save.type = "button";
-    save.onclick = () => downloadFile(f.name, f.content);
-
-    const del = el("button", "action-btn danger", "✕");
-    del.type = "button";
-    del.title = "Delete file";
-    del.setAttribute("aria-label", `Delete ${f.name}`);
-    del.onclick = () => {
-      row.classList.add("leaving");
-      setTimeout(() => deleteFile(f.id), 200);
-    };
-
-    actions.append(view, copy, save, del);
-    row.append(meta, actions);
-    fileList.append(row);
-  }
+  renderProjectBar();
+  renderSidebar();
 }
 
 /* ============================================================
    Rendering
    ============================================================ */
 function renderAll() {
+  renderTabs();
   renderSidebar();
-  renderCodePanel();
+  renderProjectBar();
   renderThread();
+  renderModelSelect();
   updateStatus();
+  updateSendButton();
   updateToggles();
+  updateChrome();
+}
+
+function renderTabs() {
+  for (const b of tabButtons) {
+    const on = b.dataset.mode === state.mode;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-selected", String(on));
+  }
+}
+
+function updateChrome() {
+  primaryBtn.textContent = state.mode === "code" ? "+ New project" : "+ New chat";
+  primaryBtn.title = state.mode === "code" ? "Create a project" : "Start a new chat";
+  if (webgpuOK) {
+    input.placeholder = state.mode === "code"
+      ? "Describe the program or file you want…"
+      : `Message ${APP_NAME}…`;
+  }
 }
 
 function renderSidebar() {
-  chatList.replaceChildren();
-  const sorted = [...state.chats].sort((a, b) => b.updatedAt - a.updatedAt);
-  for (const chat of sorted) {
-    const project = state.projects.find((p) => p.id === chat.projectId);
-    const row = el("div", "chat-item" + (chat.id === state.activeId ? " active" : ""));
-    const title = el("button", "chat-title", chat.title);
+  itemList.replaceChildren();
+  const kind = kindOf(state.mode);
+  const list = itemsOf(kind);
+  const active = currentItem();
+
+  if (!list.length) {
+    itemList.append(el("div", "side-empty", kind === "chat"
+      ? "No chats yet. Start one with the button above."
+      : "No projects yet. Create one to keep related chats and code files together."));
+    return;
+  }
+
+  for (const item of list) {
+    const row = el("div", "chat-item" + (active && item.id === active.id ? " active" : ""));
+    const title = el("button", "chat-title", item.title);
     title.type = "button";
-    title.title = project ? `${chat.title} · ${project.name}` : chat.title;
-    title.onclick = () => selectChat(chat.id);
+    title.title = item.title;
+    title.onclick = () => selectItem(item.id);
     row.append(title);
 
-    if (project) row.append(el("span", "chat-tag", project.name));
+    if (kind === "project") {
+      const count = filesOf(item).length;
+      const badge = el("span", "item-count", `${count} file${count === 1 ? "" : "s"}`);
+      row.append(badge);
+    }
 
     const rename = el("button", "icon-btn tiny", "✎");
     rename.type = "button";
-    rename.title = "Rename chat";
-    rename.setAttribute("aria-label", "Rename chat");
-    rename.onclick = (e) => { e.stopPropagation(); renameChat(chat.id); };
+    rename.title = "Rename";
+    rename.setAttribute("aria-label", `Rename ${item.title}`);
+    rename.onclick = (e) => { e.stopPropagation(); renameItem(item.id); };
 
     const del = el("button", "icon-btn tiny", "✕");
     del.type = "button";
-    del.title = "Delete chat";
-    del.setAttribute("aria-label", "Delete chat");
-    del.onclick = (e) => { e.stopPropagation(); deleteChat(chat.id); };
+    del.title = "Delete";
+    del.setAttribute("aria-label", `Delete ${item.title}`);
+    del.onclick = (e) => { e.stopPropagation(); deleteItem(item.id); };
 
     row.append(rename, del);
-    chatList.append(row);
+    itemList.append(row);
+  }
+}
+
+function renderProjectBar() {
+  const item = currentItem();
+  const isCode = state.mode === "code";
+  const files = filesOf(item);
+  const show = !!item && (isCode || files.length > 0);
+  projectBar.classList.toggle("hidden", !show);
+  projectTitle.classList.toggle("hidden", !isCode);
+  projectTitle.textContent = isCode && item ? item.title : "";
+
+  fileStrip.replaceChildren();
+  if (!files.length) {
+    if (isCode) fileStrip.append(el("span", "strip-note", "No files yet. Ask for a complete file and it will appear here."));
+    return;
+  }
+  for (const f of files) {
+    const chip = el("div", "file-chip");
+    const name = el("button", "fc-name", f.name);
+    name.type = "button";
+    name.title = "Preview";
+    name.onclick = () => openPreview(f);
+    const x = el("button", "fc-x", "✕");
+    x.type = "button";
+    x.title = "Delete file";
+    x.setAttribute("aria-label", `Delete ${f.name}`);
+    x.onclick = () => deleteFile(f.id);
+    chip.append(name, x);
+    fileStrip.append(chip);
   }
 }
 
 function emptyState() {
+  const isCode = state.mode === "code";
   const wrap = el("div", "empty");
   const mark = el("div", "empty-mark");
   mark.innerHTML = QUILL_SVG;
   wrap.append(mark);
-  wrap.append(el("h1", "", "What would you like to write, build, or figure out?"));
-  wrap.append(el("p", "", `${APP_NAME} runs on this device. The first message downloads the model once, and it is cached for future visits.`));
+
+  if (isCode) {
+    wrap.append(el("h1", "", "Build something in code"));
+    wrap.append(el("p", "", "Create a project to keep a conversation and its files together. Complete files from replies can be previewed and downloaded."));
+    const start = el("button", "btn primary", "+ New project");
+    start.type = "button";
+    start.onclick = promptNewProject;
+    wrap.append(start);
+  } else {
+    wrap.append(el("h1", "", "What would you like to write, build, or figure out?"));
+    wrap.append(el("p", "", `${APP_NAME} runs on this device. The first message downloads the model once, and it is cached for future visits.`));
+  }
+
   const chips = el("div", "chips");
-  for (const suggestion of [
-    "Explain WebGPU in simple terms",
-    "Make a Python snake game in one file",
-    "Make a 3-day study plan for calculus",
-  ]) {
+  const suggestions = isCode
+    ? ["Make a Python snake game in one file", "Make a to-do list web page", "Write a script that renames photos by date"]
+    : ["Explain WebGPU in simple terms", "Make a 3-day study plan for calculus", "Summarize how a neural network learns"];
+  for (const suggestion of suggestions) {
     const chip = el("button", "chip", suggestion);
     chip.type = "button";
     chip.onclick = () => {
@@ -1283,13 +1216,11 @@ function typingEl() {
 }
 
 function avatarEl(role) {
-  const av = el("div", role === "user" ? "avatar" : "avatar quill-avatar");
-  if (role === "user") av.textContent = "You";
-  else {
-    av.innerHTML = QUILL_SVG;
-    av.setAttribute("aria-label", APP_NAME);
-    av.title = APP_NAME;
-  }
+  if (role === "user") return el("div", "avatar", "You");
+  const av = el("div", "avatar quill-avatar");
+  av.innerHTML = QUILL_SVG;
+  av.title = APP_NAME;
+  av.setAttribute("aria-label", APP_NAME);
   return av;
 }
 
@@ -1321,17 +1252,17 @@ function createMessageEl(msg, { animate = false } = {}) {
 }
 
 function renderThread() {
-  const chat = activeChat();
+  const item = currentItem();
   thread.replaceChildren();
-  if (!chat || !chat.messages.length) {
+  if (!item || !item.messages.length) {
     thread.append(emptyState());
     return;
   }
-  for (const msg of chat.messages) thread.append(createMessageEl(msg));
+  for (const msg of item.messages) thread.append(createMessageEl(msg));
   scrollIfSticky(true);
 }
 
-// Updates only the streaming reply in place, so open disclosures and scroll position survive.
+// Updates only the streaming reply in place so open disclosures and scroll position survive.
 function updateStreamRow(reply) {
   const row = thread.querySelector(`.msg[data-id="${reply.id}"]`);
   if (!row) return;
@@ -1361,16 +1292,38 @@ function scrollToBottomSmooth() {
   chatView.scrollTo({ top: chatView.scrollHeight, behavior: "smooth" });
 }
 
+function renderModelSelect() {
+  const list = modelsFor(state.mode);
+  const current = state.settings.models[state.mode];
+  modelSelect.replaceChildren();
+
+  if (!list.length) {
+    const none = el("option", "", state.mode === "code" ? "No code models in this build" : "No chat models in this build");
+    none.value = "";
+    modelSelect.append(none);
+    modelSelect.disabled = true;
+    return;
+  }
+  for (const m of list) {
+    const opt = el("option", "", m.label);
+    opt.value = m.id;
+    modelSelect.append(opt);
+  }
+  modelSelect.value = list.some((m) => m.id === current) ? current : list[0].id;
+  modelSelect.disabled = busy || loading;
+}
+
 function updateStatus() {
+  const modelId = state.settings.models[state.mode];
   let text;
   let cls = "";
   if (!webgpuOK) { text = "WebGPU unavailable"; cls = "bad"; }
+  else if (!modelId) { text = "No models available"; cls = "bad"; }
   else if (loading) { text = "Loading model…"; cls = "busy"; }
-  else if (engine && loadedModel === state.settings.model) { text = "Loaded · runs offline"; cls = "ok"; }
-  else { text = "Not loaded · downloads on first message"; }
+  else if (engine && loadedModel === modelId) { text = "Loaded · runs offline"; cls = "ok"; }
+  else { text = "Downloads on first message"; }
   statusEl.textContent = text;
   statusEl.className = `status ${cls}`.trim();
-  modelSelect.disabled = busy || loading;
 }
 
 function updateSendButton() {
@@ -1390,18 +1343,7 @@ function updateSendButton() {
 }
 
 function updateToggles() {
-  singleFileBtn.setAttribute("aria-pressed", String(!!state.settings.singleFile));
   reasonBtn.setAttribute("aria-pressed", String(!!state.settings.reasonFirst));
-}
-
-function setSidebarTab(tab) {
-  for (const b of tabButtons) {
-    const on = b.dataset.tab === tab;
-    b.classList.toggle("active", on);
-    b.setAttribute("aria-selected", String(on));
-  }
-  chatsPanel.classList.toggle("hidden", tab !== "chats");
-  codePanel.classList.toggle("hidden", tab !== "code");
 }
 
 function autosize() {
@@ -1417,65 +1359,68 @@ function buildModelSelect() {
     if (missing.length) console.warn("Models not in this WebLLM build (hidden):", missing);
     availableModels = found.length ? found : MODELS;
   }
-  if (!availableModels.some((m) => m.id === state.settings.model)) {
-    state.settings.model = availableModels[0].id;
+  for (const mode of ["chat", "code"]) {
+    const list = modelsFor(mode);
+    if (!list.some((m) => m.id === state.settings.models[mode])) {
+      state.settings.models[mode] = list[0]?.id ?? null;
+    }
   }
-  modelSelect.replaceChildren();
-  for (const m of availableModels) {
-    const opt = el("option", "", m.label);
-    opt.value = m.id;
-    modelSelect.append(opt);
-  }
-  modelSelect.value = state.settings.model;
 }
 
 /* ============================================================
    Generation
    ============================================================ */
-function buildMessages(chat) {
-  const messages = [];
-  const system = [
-    state.settings.systemPrompt.trim(),
-    state.settings.singleFile ? SINGLE_FILE_RULE : "",
-    state.settings.reasonFirst ? REASON_RULE : "",
-  ].filter(Boolean).join("\n\n");
-  if (system) messages.push({ role: "system", content: system });
+function buildMessages(item, mode) {
+  const s = state.settings;
+  const base = mode === "code" ? CODE_SYSTEM : s.systemPrompt.trim();
+  const system = [base, mode === "code" ? SINGLE_FILE_RULE : "", s.reasonFirst ? REASON_RULE : ""]
+    .filter(Boolean).join("\n\n");
+  const messages = system ? [{ role: "system", content: system }] : [];
 
-  const history = chat.messages
+  const history = item.messages
     .filter((m) => isValidMessage(m) && !m.error)
     .map((m) => ({ role: m.role, content: m.role === "assistant" ? splitThink(m.content).answer : m.content }))
     .filter((m) => m.content);
-  for (const m of history.slice(-MAX_HISTORY_MESSAGES)) messages.push(m);
-  return messages;
+  return [...messages, ...history.slice(-MAX_HISTORY)];
 }
 
 async function send() {
   const text = input.value.trim();
   if (!text || busy || !webgpuOK) return;
 
-  const chat = activeChat();
+  const mode = state.mode;
+  const kind = kindOf(mode);
+  const modelId = state.settings.models[mode];
+  if (!modelId) {
+    setNotice(mode === "code"
+      ? "No code models are available in this build. Open the console (F12) to see which model IDs were hidden."
+      : "No chat models are available in this build.", "error");
+    return;
+  }
+
+  let item = activeOf(kind);
+  if (!item) item = createItem(kind, kind === "chat" ? "New chat" : "Untitled project");
+
   input.value = "";
   autosize();
 
   const userMsg = { id: uid(), role: "user", content: text };
   const reply = { id: uid(), role: "assistant", content: "" };
-  chat.messages.push(userMsg, reply);
-  if (chat.title === "New chat") {
+  item.messages.push(userMsg, reply);
+  if (DEFAULT_TITLES.includes(item.title)) {
     const clean = text.replace(/\s+/g, " ");
-    chat.title = clean.slice(0, 48) + (clean.length > 48 ? "…" : "");
+    item.title = clean.slice(0, 48) + (clean.length > 48 ? "…" : "");
   }
-  chat.updatedAt = Date.now();
-  if (chat.projectId) {
-    const project = state.projects.find((p) => p.id === chat.projectId);
-    if (project) project.updatedAt = Date.now();
-  }
+  item.updatedAt = Date.now();
 
   busy = true;
   inFlight = reply;
+  generatingId = item.id;
   stopRequested = false;
   sticky = true;
   updateSendButton();
   updateStatus();
+  renderModelSelect();
 
   thread.querySelector(".empty")?.remove();
   thread.append(createMessageEl(userMsg, { animate: true }), createMessageEl(reply, { animate: true }));
@@ -1484,10 +1429,9 @@ async function send() {
   persist(true);
 
   try {
-    await ensureModel();
+    await ensureModel(modelId);
     const s = state.settings;
-    const modelId = s.model;
-    const messages = buildMessages(chat);
+    const messages = buildMessages(item, mode);
 
     const t0 = performance.now();
     let firstTokenAt = null;
@@ -1529,21 +1473,25 @@ async function send() {
   } finally {
     busy = false;
     inFlight = null;
-    chat.updatedAt = Date.now();
-    finalizeReply(chat, reply);
+    generatingId = null;
+    item.updatedAt = Date.now();
+    finalizeReply(item, reply, mode);
     persist(true);
     updateSendButton();
     updateStatus();
+    renderModelSelect();
   }
 }
 
-// Swaps the streaming row for its final rendering and collects code files from successful replies.
-function finalizeReply(chat, reply) {
-  if (!reply.error && reply.content) addFilesFromReply(chat, reply);
+// Replaces the streaming row with its final rendering and saves code files from project replies.
+function finalizeReply(item, reply, mode) {
+  if (mode === "code" && !reply.error && reply.content && state.items.includes(item)) {
+    addFilesFromReply(item, reply);
+  }
   const row = thread.querySelector(`.msg[data-id="${reply.id}"]`);
   if (row) row.replaceWith(createMessageEl(reply));
   renderSidebar();
-  renderCodePanel();
+  renderProjectBar();
 }
 
 function stopGeneration() {
@@ -1620,16 +1568,17 @@ function closeDrawer() {
 }
 
 /* ============================================================
-   Export / import (chats, projects, files)
+   Export / import
    ============================================================ */
-function exportChats() {
+function exportData() {
   const payload = {
     app: "quill-intelligence",
-    version: 3,
+    version: 4,
     exportedAt: new Date().toISOString(),
-    projects: state.projects,
-    chats: state.chats,
+    items: state.items,
     files: state.files,
+    active: state.active,
+    mode: state.mode,
     settings: state.settings,
   };
   const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
@@ -1640,39 +1589,34 @@ function exportChats() {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  setNotice(`Exported ${state.projects.length} project(s), ${state.chats.length} chat(s), and ${state.files.length} file(s).`, "ok");
+  const chats = state.items.filter((i) => i.kind === "chat").length;
+  const projects = state.items.filter((i) => i.kind === "project").length;
+  setNotice(`Exported ${chats} chat(s), ${projects} project(s), and ${state.files.length} file(s).`, "ok");
 }
 
-async function importChats() {
+async function importData() {
   const file = importInput.files?.[0];
   importInput.value = "";
   if (!file) return;
   try {
-    const data = JSON.parse(await file.text());
-    const incomingProjects = Array.isArray(data?.projects) ? data.projects.filter(isValidProject) : [];
-    const incoming = Array.isArray(data?.chats) ? data.chats.filter(isValidChat).map(normalizeChat) : [];
-    const incomingFiles = Array.isArray(data?.files) ? data.files.filter(isValidFile) : [];
-    if (!incoming.length && !incomingFiles.length && !incomingProjects.length) {
-      throw new Error("no projects, chats, or files were found in this file");
-    }
+    const data = normalizeData(JSON.parse(await file.text()));
+    if (!data.items.length && !data.files.length) throw new Error("no chats, projects, or files were found in this file");
 
-    const projectsById = new Map(state.projects.map((p) => [p.id, p]));
-    for (const p of incomingProjects) projectsById.set(p.id, p);
-    state.projects = [...projectsById.values()];
-
-    const byId = new Map(state.chats.map((c) => [c.id, c]));
-    for (const chat of incoming) byId.set(chat.id, chat);
-    state.chats = [...byId.values()].sort((a, b) => b.updatedAt - a.updatedAt);
+    const byId = new Map(state.items.map((i) => [i.id, i]));
+    for (const item of data.items) byId.set(item.id, item);
+    state.items = [...byId.values()];
 
     const filesById = new Map(state.files.map((f) => [f.id, f]));
-    for (const f of incomingFiles) filesById.set(f.id, f);
-    state.files = [...filesById.values()].slice(0, 300);
+    for (const f of data.files) filesById.set(f.id, f);
+    state.files = [...filesById.values()].slice(0, 500);
 
-    cleanProjectRefs(state);
-    if (!state.chats.some((c) => c.id === state.activeId)) state.activeId = state.chats[0].id;
+    cleanupActive();
+    if (!itemsOf("chat").length) createItem("chat", "New chat");
     persist(true);
     renderAll();
-    setNotice(`Imported ${incomingProjects.length} project(s), ${incoming.length} chat(s), and ${incomingFiles.length} file(s).`, "ok");
+    const chats = data.items.filter((i) => i.kind === "chat").length;
+    const projects = data.items.filter((i) => i.kind === "project").length;
+    setNotice(`Imported ${chats} chat(s), ${projects} project(s), and ${data.files.length} file(s).`, "ok");
   } catch (err) {
     setNotice(`Import failed: ${err.message}`, "error");
   }
@@ -1682,29 +1626,26 @@ async function importChats() {
    Events
    ============================================================ */
 function bindEvents() {
-  newChatBtn.onclick = () => {
-    createChat(true);
-    renderAll();
-    closeDrawer();
-    input.focus();
+  primaryBtn.onclick = () => {
+    if (state.mode === "code") {
+      promptNewProject();
+    } else {
+      createItem("chat", "New chat");
+      renderAll();
+      closeDrawer();
+      input.focus();
+    }
   };
-  startProjectBtn.onclick = startNewProject;
-  showAllBtn.onclick = showAllFiles;
+
+  tabButtons.forEach((b) => (b.onclick = () => setMode(b.dataset.mode)));
 
   menuBtn.onclick = toggleSidebar;
   collapseBtn.onclick = toggleSidebar;
   scrim.onclick = closeDrawer;
 
-  tabButtons.forEach((b) => (b.onclick = () => setSidebarTab(b.dataset.tab)));
+  exportBtn.onclick = exportData;
+  importInput.onchange = importData;
 
-  exportBtn.onclick = exportChats;
-  importInput.onchange = importChats;
-
-  singleFileBtn.onclick = () => {
-    state.settings.singleFile = !state.settings.singleFile;
-    updateToggles();
-    persist(true);
-  };
   reasonBtn.onclick = () => {
     state.settings.reasonFirst = !state.settings.reasonFirst;
     updateToggles();
@@ -1745,7 +1686,8 @@ function bindEvents() {
   sendBtn.onclick = () => (busy ? stopGeneration() : send());
 
   modelSelect.onchange = () => {
-    state.settings.model = modelSelect.value;
+    if (!modelSelect.value) return;
+    state.settings.models[state.mode] = modelSelect.value;
     persist(true);
     updateStatus();
   };
@@ -1770,11 +1712,56 @@ function bindEvents() {
 }
 
 /* ============================================================
+   Element references (declared after functions that use them,
+   but all are initialized before init() runs)
+   ============================================================ */
+const app = $("#app");
+const itemList = $("#itemList");
+const primaryBtn = $("#primaryBtn");
+const collapseBtn = $("#collapseBtn");
+const menuBtn = $("#menuBtn");
+const scrim = $("#scrim");
+const exportBtn = $("#exportBtn");
+const importInput = $("#importInput");
+const tabButtons = [...document.querySelectorAll(".seg-btn")];
+const modelSelect = $("#modelSelect");
+const statusEl = $("#engineStatus");
+const reasonBtn = $("#reasonBtn");
+const themeBtn = $("#themeBtn");
+const settingsBtn = $("#settingsBtn");
+const alertsEl = $("#alerts");
+const loadPanel = $("#loadPanel");
+const loadPhase = $("#loadPhase");
+const loadPct = $("#loadPct");
+const loadBar = $("#loadBar");
+const loadDetail = $("#loadDetail");
+const projectBar = $("#projectBar");
+const projectTitle = $("#projectTitle");
+const fileStrip = $("#fileStrip");
+const chatView = $("#chatView");
+const thread = $("#thread");
+const input = $("#input");
+const sendBtn = $("#sendBtn");
+const settingsModal = $("#settingsModal");
+const sysPrompt = $("#sysPrompt");
+const temperature = $("#temperature");
+const tempVal = $("#tempVal");
+const maxTokens = $("#maxTokens");
+const settingsSave = $("#settingsSave");
+const settingsCancel = $("#settingsCancel");
+const previewModal = $("#previewModal");
+const previewTitle = $("#previewTitle");
+const previewCode = $("#previewCode");
+const previewCopy = $("#previewCopy");
+const previewDownload = $("#previewDownload");
+const previewClose = $("#previewClose");
+
+/* ============================================================
    Boot
    ============================================================ */
 async function init() {
-  if (!state.chats.length) createChat(false, null);
-  if (!state.chats.some((c) => c.id === state.activeId)) state.activeId = state.chats[0].id;
+  cleanupActive();
+  if (!itemsOf("chat").length) createItem("chat", "New chat");
 
   applyTheme();
   applySidebar();
